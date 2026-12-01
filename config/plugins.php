@@ -1,10 +1,14 @@
 <?php
 
+use App\Plugins\Providers\FathomProvider;
 use App\Plugins\Providers\GitHubProvider;
+use App\Plugins\Providers\GoogleCalendarProvider;
+use App\Plugins\Providers\GoogleChatProvider;
 use App\Plugins\Providers\GoogleDocsProvider;
 use App\Plugins\Providers\GoogleDriveProvider;
 use App\Plugins\Providers\GoogleGmailProvider;
 use App\Plugins\Providers\GoogleSheetsProvider;
+use App\Plugins\Providers\GoogleSlidesProvider;
 
 return [
     /** How long a ticket stays valid, in minutes. One ticket is made for each answer. */
@@ -26,13 +30,17 @@ return [
         GoogleDocsProvider::class,
         GoogleSheetsProvider::class,
         GoogleGmailProvider::class,
+        GoogleCalendarProvider::class,
+        GoogleSlidesProvider::class,
+        GoogleChatProvider::class,
+        FathomProvider::class,
     ],
 
     /** One OAuth client shared by several plugins: its name on the admin page, and what to tell the admin about it. */
     'shared_oauth' => [
         'google' => [
             'name' => 'Google sign-in',
-            'note' => 'One Google Cloud OAuth client signs people in for Drive, Docs, Sheets and Gmail. Create a Web OAuth client (consent screen: External, in Testing, with your testers added; tick "Use this client for an AI-powered agent") and add the callback address below to its authorized redirect URIs.',
+            'note' => 'One Google Cloud OAuth client signs people in for Drive, Docs, Sheets, Gmail, Calendar, Slides and Chat. Create a Web OAuth client (consent screen: External, in Testing, with your testers added; tick "Use this client for an AI-powered agent") and add the callback address below to its authorized redirect URIs.',
         ],
     ],
 
@@ -51,6 +59,13 @@ return [
         'scopes' => 'repo read:org read:user',
     ],
 
+    'fathom' => [
+        'authorize_url' => env('PLUGIN_FATHOM_AUTHORIZE_URL', 'https://fathom.video/external/v1/oauth2/authorize'),
+        'token_url' => env('PLUGIN_FATHOM_TOKEN_URL', 'https://api.fathom.ai/external/v1/oauth2/token'),
+        'api_url' => env('PLUGIN_FATHOM_API_URL', 'https://api.fathom.ai/external/v1'),
+        'scopes' => 'public_api',
+    ],
+
     'google' => [
         'authorize_url' => env('PLUGIN_GOOGLE_AUTHORIZE_URL', 'https://accounts.google.com/o/oauth2/v2/auth'),
         'token_url' => env('PLUGIN_GOOGLE_TOKEN_URL', 'https://oauth2.googleapis.com/token'),
@@ -62,7 +77,7 @@ return [
         /** The most emails one person can send through Gmail in a day (when an admin has allowed sending). */
         'gmail_daily_send_limit' => 20,
 
-        /** One MCP server per product; {server} is drive, docs or sheets. The "v1self" form is for hosts that cannot show Google's extra input forms. */
+        /** One MCP server per product; {server} is drive, docs, sheets, gmail, calendar, slides or chat. The "v1self" form is for hosts that cannot show Google's extra input forms. */
         'mcp_url' => env('PLUGIN_GOOGLE_MCP_URL', 'https://{server}mcp.googleapis.com/mcp/v1self'),
     ],
 ];

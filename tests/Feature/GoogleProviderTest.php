@@ -34,7 +34,7 @@ class GoogleProviderTest extends TestCase
 
     private const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
-    private const PRODUCTS = ['google-drive', 'google-docs', 'google-sheets', 'google-gmail'];
+    private const PRODUCTS = ['google-drive', 'google-docs', 'google-sheets', 'google-gmail', 'google-calendar', 'google-slides', 'google-chat'];
 
     /** The three that existed when Google was one plugin. */
     private const LEGACY = ['google-drive', 'google-docs', 'google-sheets'];
@@ -133,6 +133,11 @@ class GoogleProviderTest extends TestCase
         $this->assertStringContainsString('/auth/documents', $scopes['google-docs']);
         $this->assertStringNotContainsString('spreadsheets', $scopes['google-docs']);
         $this->assertStringContainsString('/auth/spreadsheets', $scopes['google-sheets']);
+        $this->assertStringContainsString('calendar.events.readonly', $scopes['google-calendar']);
+        $this->assertStringNotContainsString('drive', $scopes['google-calendar']);
+        $this->assertStringContainsString('/auth/presentations', $scopes['google-slides']);
+        $this->assertStringContainsString('chat.messages.create', $scopes['google-chat']);
+        $this->assertStringNotContainsString('spreadsheets', $scopes['google-chat']);
         $this->assertStringNotContainsString('documents', $scopes['google-sheets']);
     }
 
@@ -228,7 +233,7 @@ class GoogleProviderTest extends TestCase
         $this->assertSame('google', $shared[0]['slug']);
         $this->assertSame('client-id', $shared[0]['oauth_client_id']);
         $this->assertTrue($shared[0]['oauth_secret_set']);
-        $this->assertSame(['Google Drive', 'Google Docs', 'Google Sheets', 'Gmail'], $shared[0]['used_by']);
+        $this->assertSame(['Google Drive', 'Google Docs', 'Google Sheets', 'Gmail', 'Google Calendar', 'Google Slides', 'Google Chat'], $shared[0]['used_by']);
         $this->assertStringEndsWith('/api/plugins/google/callback', $shared[0]['callback_url']);
         $this->assertStringNotContainsString('client-secret', $r->getContent());
         $apps = collect($r->json('data.apps'))->keyBy('slug');

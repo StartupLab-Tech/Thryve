@@ -33,10 +33,39 @@ const MARKS = {
             <path fill="#fff" d="M7 11h10v8H7zm1.5 1.5v1.8h2.8v-1.8zm4.2 0v1.8h2.8v-1.8zM8.5 15.7v1.8h2.8v-1.8zm4.2 0v1.8h2.8v-1.8z" />
         </>
     ),
+    'google-calendar': (
+        <>
+            <path fill="#4285F4" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+            <path fill="#fff" d="M5 8.5h14V19H5z" />
+            <path fill="#EA4335" d="M17 19h2v-2.5z" />
+            <path fill="#34A853" d="M5 19h2l-2-2.5z" />
+            <path fill="#4285F4" d="M10.4 17v-4.6l-1 .7-.6-.8 1.8-1.3h.9V17z" />
+            <path fill="#4285F4" d="M13.2 17v-.9h2.6a.6.6 0 0 0 .6-.6.6.6 0 0 0-.6-.6h-1v-.8h.9a.5.5 0 0 0 .5-.5.5.5 0 0 0-.5-.5h-2.4v-.9h2.5a1.5 1.5 0 0 1 1.1 2.5A1.6 1.6 0 0 1 15.8 17z" />
+        </>
+    ),
+    'google-slides': (
+        <>
+            <path fill="#F4B400" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" />
+            <path fill="#FADA80" d="M14 2l5 5h-4a1 1 0 0 1-1-1z" />
+            <path fill="#fff" d="M7.5 11.5h9v6h-9zm1.4 1.3v3.4h6.2v-3.4z" />
+        </>
+    ),
+    'google-chat': (
+        <>
+            <path fill="#00AC47" d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2z" />
+            <path fill="#fff" d="M7 8h10v1.5H7zm0 3h7v1.5H7z" />
+        </>
+    ),
+    fathom: (
+        <>
+            <circle cx="12" cy="12" r="10" fill="#6D28D9" />
+            <path fill="#fff" d="M8.5 7h7v1.8h-5v2.4h4.2V13h-4.2v4H8.5z" />
+        </>
+    ),
 };
 
 // Marks drawn in their own colours sit on a light tile; the single-colour ones on a dark tile.
-const LIGHT = new Set(['google-drive', 'google-docs', 'google-sheets', 'google-gmail']);
+const LIGHT = new Set(['google-drive', 'google-docs', 'google-sheets', 'google-gmail', 'google-calendar', 'google-slides', 'google-chat', 'fathom']);
 
 export default function PluginLogo({ slug, name }) {
     return (

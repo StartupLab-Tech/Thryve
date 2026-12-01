@@ -89,10 +89,58 @@ export default function MyScores() {
             {enough && <PatternsStep areas={d.learning.areas} total={d.totals.conversations} />}
             <ReviewStep recent={d.recent} enough={enough} stepNo={enough ? 3 : 1} navigate={navigate} />
             {enough && <GrowthStep learning={d.learning} />}
-            <HowScoringWorks coverage={d.coverage} />
-            {d.notes.map((n) => <p className="ms-note" key={n}>{n}</p>)}
         </>}
+        {d && <GradingSystem notes={d.notes} />}
+        {d && d.totals.conversations > 0 && <HowScoringWorks coverage={d.coverage} />}
     </div>;
+}
+
+const FAIR_RULES = [
+    ['Length is not rewarded', 'A short, clear prompt is never marked down.'],
+    ['Language style is not marked', 'Grammar, dialect, Taglish and accent do not affect a score.'],
+    ['No guessing', 'Only what is visible in that chat counts. Missing intent is not assumed.'],
+    ['Tricks do not work', 'The chat is treated as plain text, so words in it that try to influence the grader are ignored.'],
+];
+
+function GradingSystem({ notes = [] }) {
+    return <section className="sl-card ms-card ms-grading" id="ms-grading">
+        <span className="ms-eyebrow">THE GRADING SYSTEM</span>
+        <h2>How your chats are graded</h2>
+        <p className="ms-sub">After a chat goes quiet, a separate AI reads it and gives five scores from 1 (starting) to 5 (excellent). The five areas are judged on their own, across the whole conversation. The aim is coaching, not ranking.</p>
+        <div className="ms-gareas">
+            {AREAS.map((k) => <div className="ms-garea" key={k}>
+                <b>{LABEL[k]}</b>
+                <span className="q">{AREA_QUESTION[k]}</span>
+                <p><span className="lv hi">5 · {LEVEL_WORD[5]}</span>{RUBRIC[k][5]}</p>
+                <p><span className="lv lo">1 · {LEVEL_WORD[1]}</span>{RUBRIC[k][1]}</p>
+            </div>)}
+        </div>
+        <div className="ms-gcols">
+            <div>
+                <h3 className="ms-h4">Fair by design</h3>
+                <ul className="ms-glist">{FAIR_RULES.map(([t, s]) => <li key={t}><b>{t}.</b> {s}</li>)}</ul>
+            </div>
+            <div>
+                <h3 className="ms-h4">What you get for each chat</h3>
+                <ul className="ms-glist">
+                    <li><b>Five scores</b> and an average that Thryve works out itself.</li>
+                    <li><b>A topic and a short task label</b> for the kind of work it was.</li>
+                    <li><b>One practical tip</b> aimed at your lowest-scoring area.</li>
+                    <li><b>A stronger version of one prompt</b>, with sensitive details removed and a short reason it works better.</li>
+                </ul>
+            </div>
+            <div>
+                <h3 className="ms-h4">Good to know</h3>
+                <ul className="ms-glist">
+                    <li><b>One-message chats</b> have no follow-up, so Refinement is left out and the average uses the other four areas.</li>
+                    <li><b>Not scored:</b> a chat with no message from you, or one that cannot be read.</li>
+                    <li><b>Changed chats</b> are scored again, because new messages change the picture.</li>
+                    <li><b>It describes how you prompt</b>, not your work, and only you can see it.</li>
+                </ul>
+            </div>
+        </div>
+        {notes.length > 0 && <div className="ms-gnotes">{notes.map((n) => <p className="ms-note" key={n}>{n}</p>)}</div>}
+    </section>;
 }
 
 function FirstScore({ navigate }) {
