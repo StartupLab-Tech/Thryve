@@ -15,7 +15,14 @@
 .cw-sec .acts{margin-left:auto;display:flex;gap:12px;text-transform:none;letter-spacing:0}
 .cw-sec .acts button{border:0;background:none;padding:2px 0;font:600 12.5px var(--font-body);color:var(--blue-600);cursor:pointer}
 .cw-sec .acts button:hover{text-decoration:underline}
-.cw-agents{display:grid;gap:4px;flex:none}
+.cw-fold{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:6px 8px 6px 6px;margin-left:-6px;border-radius:9999px;font:inherit;text-transform:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
+.cw-fold:hover{background:var(--slate-50);color:var(--sl-heading)}
+.cw-fold:focus-visible{outline:2px solid var(--blue-600);outline-offset:2px}
+.cw-fold .n{font:600 12px var(--font-body);letter-spacing:0;background:var(--slate-100);border-radius:9999px;padding:2px 9px}
+.cw-fold .ic{width:16px;height:16px;transition:transform .2s}
+.cw-fold .ic.rot{transform:rotate(-90deg)}
+/* the list never takes more than about 40% of the panel: the rest scrolls, so the chats below stay in view */
+.cw-agents{display:grid;gap:4px;flex:none;max-height:min(340px,40vh);overflow:auto;align-content:start;margin:0 -6px;padding:0 6px}
 .cw-ag{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;border-radius:18px;border:1.5px solid transparent;background:none;text-align:left;cursor:pointer;font:inherit}
 .cw-ag:hover{background:var(--slate-50)}
 .cw-ag.on{background:var(--blue-100);border-color:var(--blue-200)}
@@ -223,6 +230,7 @@ button.cw-chip{cursor:pointer}
 @media (max-width:767px),(pointer:coarse){
   .cw-new{height:44px;min-height:44px;padding:0 18px 0 14px}
   .cw-sec .acts button{min-height:44px;min-width:44px;padding:0 6px}
+  .cw-fold{min-height:44px;padding:0 10px 0 6px}
   .cw-rowbtn{width:44px;height:44px}
   .cw-clear{width:36px;height:36px}
   .cv-main{min-height:64px}

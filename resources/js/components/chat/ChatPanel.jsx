@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Icon from '../Icon';
 import { Skeleton } from '../ui/Feedback';
 import { Menu } from '../ui/Overlay';
@@ -12,6 +12,21 @@ export default function ChatPanel({ agents, picked, filter, onPick, onClearFilte
     const searchBox = useRef(null);
     const several = (agents?.length ?? 0) > 1; // a person with one assistant has nothing to choose, so the section is hidden
     const pickedAgent = agents?.find((a) => a.id === picked);
+
+    // With many assistants the list would push the chats out of view, so it can be folded down to the chosen one.
+    // The choice is remembered per browser; a long list starts folded.
+    const [open, setOpen] = useState(() => {
+        try {
+            const saved = localStorage.getItem('chat.assistants.open');
+            if (saved !== null) return saved === '1';
+        } catch { /* storage blocked: fall back to the default */ }
+        return (agents?.length ?? 0) <= 4;
+    });
+    const toggleAgents = () => setOpen((v) => {
+        try { localStorage.setItem('chat.assistants.open', v ? '0' : '1'); } catch { /* ignore */ }
+        return !v;
+    });
+    const shownAgents = open || !pickedAgent ? (agents ?? []) : [pickedAgent];
 
     // Counts show how many chats each assistant has; only meaningful for the plain, unfiltered list.
     const counts = useMemo(() => {
@@ -29,7 +44,12 @@ export default function ChatPanel({ agents, picked, filter, onPick, onClearFilte
     return (
         <div className="pin">
             <div className="cw-sec cw-top">
-                <span>{several ? 'Assistants' : 'Chats'}</span>
+                {several ? (
+                    <button type="button" className="cw-fold" aria-expanded={open} aria-controls="cw-agents" onClick={toggleAgents}>
+                        <span>Assistants</span><span className="n">{agents.length}</span>
+                        <Icon name="chev-down" className={open ? '' : 'rot'} />
+                    </button>
+                ) : <span>Chats</span>}
                 <button type="button" className="sl-btn primary cw-new" title={several && pickedAgent ? `New chat with ${pickedAgent.name}` : undefined} onClick={() => onNew()}>
                     <Icon name="plus" />
                     <span>New chat</span>
@@ -38,8 +58,8 @@ export default function ChatPanel({ agents, picked, filter, onPick, onClearFilte
 
             {several && (
                 <>
-                    <div className="cw-agents" role="group" aria-label="Assistants">
-                        {agents.map((a) => (
+                    <div id="cw-agents" className={`cw-agents ${open ? 'open' : 'folded'}`} role="group" aria-label="Assistants">
+                        {shownAgents.map((a) => (
                             <button key={a.id} type="button" className={`cw-ag ${picked === a.id ? 'on' : ''}`} aria-pressed={picked === a.id} onClick={() => onPick(a.id)}>
                                 <AgentAvatar agent={a} agents={agents} />
                                 <span className="t"><b>{a.name}</b>{a.description && <small>{a.description}</small>}</span>
