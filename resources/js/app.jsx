@@ -33,6 +33,7 @@ import TokenGallery from './pages/TokenGallery';
 import AnswerGallery from './pages/AnswerGallery';
 import Reports from './pages/Reports';
 import MyScores from './pages/MyScores';
+import BugTracking from './pages/BugTracking';
 
 const ADMIN_ONLY = ['/people', '/agents', '/settings', '/attendance/team', '/reports'];
 const under = (path, base) => path === base || path.startsWith(`${base}/`);
@@ -55,6 +56,7 @@ const sections = (user) => {
             { id: 'audit', path: '/reports/audit', label: 'Audit', node: <Reports view="audit" /> },
         ] },
         '/scores': { title: 'My prompt scores', tabs: [{ id: 'scores', path: '/scores', label: 'My prompt scores', node: <MyScores /> }] },
+        '/bug-tracking': { title: 'Bug Tracking', tabs: [{ id: 'bugs', path: '/bug-tracking', label: user.role === 'super_admin' ? 'All reports' : 'My reports', node: <BugTracking /> }] },
         '/attendance': { title: 'Attendance', tabs: [{ id: 'mine', path: '/attendance', label: 'Mine', node: <Attendance /> }, ...(admin ? [{ id: 'team', path: '/attendance/team', label: 'Team', node: <TeamAttendance /> }] : [])] },
         '/people': admin && { title: 'People', tabs: [{ id: 'people', path: '/people', label: 'People', node: <People /> }, { id: 'departments', path: '/people/departments', label: 'Departments', node: <Departments /> }] },
         '/agents': admin && { title: 'AI agents', tabs: [

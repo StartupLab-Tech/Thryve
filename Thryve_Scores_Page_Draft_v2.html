@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thryve · My prompt scores (draft v2)</title>
+<script>try{var t=localStorage.getItem('sl-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens from StartupLab_Brand_Design_System.html */
+:root{
+  --blue-600:#315eef;--blue-700:#2447cc;--blue-500:#5b82f5;--blue-200:#dbeafe;--blue-100:#eef2ff;--blue-50:#eff6ff;
+  --navy-900:#0f172a;--slate-700:#37404c;--slate-500:#64748b;--slate-200:#e2e8f0;--slate-100:#f1f5f9;--slate-50:#f8fafc;
+  --brand:#315eef;--brand-hover:#2447cc;--surface:#fff;--field-border:#cbd5e1;
+  --green-700:#15803d;--green-50:#ecfdf3;--green-200:#bbf0cf;--amber-700:#b45309;--amber-50:#fffbeb;--amber-200:#fde1a8;
+  --sl-text:var(--slate-700);--sl-heading:var(--navy-900);--sl-muted:var(--slate-500);--sl-line:var(--slate-200);
+  --sl-accent-soft:rgba(49,94,239,.12);--sl-accent-shadow:rgba(49,94,239,.28);
+  --d1:#e8a33d;--d2:#f3c97f;--d3:#cbd5e1;--d4:#8fa9f5;--d5:#315eef;
+  --font-display:'DM Sans','Inter',system-ui,sans-serif;--font-body:'Inter',system-ui,-apple-system,sans-serif;
+  --sh-sm:0 2px 8px rgba(15,23,42,.05);--sh-md:0 10px 30px rgba(15,23,42,.08);--sh-blue:0 8px 18px var(--sl-accent-shadow);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --blue-600:#7f9cff;--blue-700:#a9bdff;--blue-500:#5b82f5;--blue-200:#2b3a73;--blue-100:#1b2652;--blue-50:#141d3d;
+  --navy-900:#f1f5f9;--slate-700:#cbd5e1;--slate-500:#94a3b8;--slate-200:#26334d;--slate-100:#1a2438;--slate-50:#0b1220;
+  --surface:#111a2e;--field-border:#3a4863;--green-700:#4ade80;--green-50:#0f2a1c;--green-200:#1f5a37;--amber-700:#fbbf24;--amber-50:#2b2110;--amber-200:#5a4210;
+  --sl-accent-soft:rgba(127,156,255,.22);--d1:#d9922b;--d2:#8a6a2a;--d3:#3a4863;--d4:#4a64b8;--d5:#7f9cff;
+  --sh-sm:0 2px 8px rgba(0,0,0,.35);--sh-md:0 10px 30px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--slate-50);color:var(--sl-text);font:400 15px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;color:var(--sl-heading);font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+p{margin:0}button{font:inherit;cursor:pointer}.num{font-variant-numeric:tabular-nums}
+
+/* Draft toolbar */
+.draft-bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--sl-line);padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.draft-bar b{font:800 14px var(--font-display);color:var(--sl-heading)}
+.tag{font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--blue-600);background:var(--blue-100);border-radius:9999px;padding:4px 10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid var(--sl-line);background:var(--surface);color:var(--sl-heading);border-radius:9999px;padding:7px 14px;font-size:14px;font-weight:500;transition:border-color 200ms var(--ease),color 200ms var(--ease),background 200ms var(--ease)}
+.seg button:hover{border-color:var(--brand);color:var(--blue-600)}
+.seg button[aria-pressed=true]{background:var(--blue-100);border-color:var(--brand);color:var(--blue-600);font-weight:600}
+.theme{margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--sl-line);background:var(--surface);color:var(--sl-heading);font-size:17px}
+
+/* Shell */
+.app{display:grid;grid-template-columns:88px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.app>*{min-width:0}
+.rail{background:var(--surface);border-right:1px solid var(--sl-line);padding:16px 10px;display:flex;flex-direction:column;gap:6px}
+.rail a{display:grid;justify-items:center;gap:2px;padding:10px 4px;border-radius:12px;color:var(--sl-muted);font-size:12.5px;font-weight:600;text-decoration:none;position:relative}
+.rail a svg{width:22px;height:22px}.rail a.on{background:var(--blue-100);color:var(--blue-600)}
+.rail .dot{position:absolute;top:8px;right:20px;min-width:18px;height:18px;border-radius:9999px;background:var(--brand);color:#fff;font:700 11px/18px var(--font-body);text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--surface)}
+.main{padding:28px clamp(16px,3vw,40px) 64px;max-width:1180px;width:100%}
+.stack{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+
+.eyebrow{font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--blue-600)}
+.head h1{font-size:clamp(28px,4vw,38px);margin:6px 0 8px}
+.head p{max-width:680px;color:var(--sl-muted)}
+.note{font-size:14px;color:var(--sl-muted)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:9999px;border:1.5px solid transparent;font-weight:600;font-size:15px;text-decoration:none;transition:background 200ms var(--ease),border-color 200ms var(--ease)}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:var(--sh-blue)}.btn.primary:hover{background:var(--brand-hover)}
+.btn.outline{background:var(--surface);border-color:var(--field-border);color:var(--sl-heading)}.btn.outline:hover{border-color:var(--brand);color:var(--blue-600)}
+.btn.sm{min-height:36px;padding:0 16px;font-size:14px}
+a.link{color:var(--blue-600);font-weight:600;text-decoration:none}a.link:hover{text-decoration:underline}
+
+.card{background:var(--surface);border:1px solid var(--sl-line);border-radius:20px;box-shadow:var(--sh-sm);padding:24px}
+.card>h2{font-size:21px;margin:4px 0}
+.card>.sub{color:var(--sl-muted);font-size:14.5px;margin-bottom:18px;max-width:720px}
+.stepno{display:inline-flex;align-items:center;gap:10px}
+.stepno i{font:800 13px var(--font-display);font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--blue-100);color:var(--blue-600);display:grid;place-items:center}
+.src{display:inline-block;margin-top:14px;font-size:12.5px;color:var(--sl-muted);border:1px dashed var(--field-border);border-radius:9999px;padding:2px 12px}
+.banner{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--blue-50);border:1px solid var(--blue-200);border-radius:20px;padding:14px 20px;color:var(--sl-heading)}
+.banner .spacer{flex:1}
+
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:9999px;padding:3px 11px;font-size:13px;font-weight:600;background:var(--slate-100);color:var(--sl-muted);white-space:nowrap}
+.chip.up{background:var(--green-50);color:var(--green-700);border:1px solid var(--green-200)}
+.chip.down{background:var(--amber-50);color:var(--amber-700);border:1px solid var(--amber-200)}
+.tag-sm{background:var(--blue-100);color:var(--blue-600);border-radius:9999px;padding:2px 10px;font-size:12.5px;font-weight:600}
+
+/* Strip */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat{background:var(--surface);border:1px solid var(--sl-line);border-radius:20px;padding:18px 20px;display:grid;gap:4px;box-shadow:var(--sh-sm)}
+.stat .l{font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--sl-muted)}
+.stat strong{font:800 30px var(--font-display);color:var(--sl-heading);letter-spacing:-.02em}
+.stat strong small{font:500 14px var(--font-body);color:var(--sl-muted);letter-spacing:0}
+
+/* Step 1: focus */
+.focus{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.focus h3{font-size:30px;margin:8px 0 6px}
+.dots{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.dots span{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--font-display);color:var(--sl-heading);border:2px solid var(--sl-line)}
+.dots .low{background:var(--amber-50);border-color:var(--d1)}
+.dots .mid{background:var(--slate-100)}
+.dots .hi{background:var(--blue-100);border-color:var(--blue-500)}
+.goal{margin-top:18px;border:1px solid var(--sl-line);border-radius:16px;padding:14px 16px;background:var(--slate-50)}
+.progress{height:12px;border-radius:9999px;background:var(--slate-200);overflow:hidden;margin:10px 0 6px}
+.progress span{display:block;height:100%;background:var(--brand);border-radius:9999px;transition:width 700ms var(--ease)}
+.lv{border-radius:14px;padding:12px 14px;font-size:14.5px;border:1px solid var(--sl-line);background:var(--slate-50);color:var(--sl-heading)}
+.lv.next{background:var(--blue-50);border-color:var(--blue-200)}
+.lv b{display:block;font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--sl-muted);margin-bottom:2px}
+.lv.next b{color:var(--blue-600)}
+.lv.miss{background:var(--amber-50);border-color:var(--amber-200)}.lv.miss b{color:var(--amber-700)}
+.lvs{display:grid;gap:10px;margin-bottom:16px}
+.check{display:grid;gap:8px;margin:10px 0 18px;padding:0;list-style:none}
+.check label{display:flex;gap:10px;align-items:start;font-size:15px;color:var(--sl-heading);cursor:pointer}
+.check input{margin-top:4px;width:18px;height:18px;accent-color:var(--brand)}
+.h4{font:700 12.5px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--sl-muted)}
+
+/* Step 2: patterns */
+.pat{display:grid;gap:4px}
+.pr{display:grid;grid-template-columns:120px minmax(0,1fr) 190px;gap:6px 18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--sl-line)}
+.pr:last-child{border-bottom:0}
+.pr .nm{font:700 16px var(--font-display);color:var(--sl-heading)}
+.dist{display:flex;height:16px;border-radius:9999px;overflow:hidden;background:var(--slate-200);gap:2px}
+.dist i{display:block;height:100%}
+.pr .low{font-size:14px;color:var(--sl-muted);text-align:right}
+.pr .low b{color:var(--sl-heading);font-family:var(--font-display);font-size:16px}
+.pr.top .nm::after{content:"Most repeated";margin-left:8px;font:700 11px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--amber-700);background:var(--amber-50);border:1px solid var(--amber-200);border-radius:9999px;padding:2px 8px;vertical-align:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sl-muted);margin-top:12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.insight{display:flex;gap:12px;align-items:start;background:var(--amber-50);border:1px solid var(--amber-200);border-radius:16px;padding:14px 18px;margin-bottom:18px;color:var(--sl-heading);font-size:15px}
+
+/* Step 3: review */
+.rv{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{border:1.5px solid var(--sl-line);background:var(--surface);color:var(--sl-heading);border-radius:9999px;padding:5px 14px;font-size:14px}
+.filters button[aria-pressed=true]{background:var(--blue-100);border-color:var(--brand);color:var(--blue-600);font-weight:600}
+.clist{display:grid;gap:8px;max-height:640px;overflow:auto;padding:2px}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;border:1.5px solid var(--sl-line);border-radius:16px;padding:12px 14px;background:var(--surface);color:var(--sl-heading);transition:border-color 200ms var(--ease),background 200ms var(--ease)}
+.ci:hover{border-color:var(--blue-500)}
+.ci[aria-pressed=true]{border-color:var(--brand);background:var(--blue-50);box-shadow:0 0 0 3px var(--sl-accent-soft)}
+.ci b{font:700 15px var(--font-display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci small{font-size:13px;color:var(--sl-muted)}
+.ci .sc{grid-row:1/3;grid-column:2;align-self:center;font:800 18px var(--font-display)}
+.ci .miss{font-size:12.5px;color:var(--amber-700);font-weight:600}
+.detail{border:1px solid var(--sl-line);border-radius:20px;padding:22px;display:grid;gap:16px;background:var(--surface)}
+.detail h3{font-size:22px}
+.meta{font-size:13.5px;color:var(--sl-muted);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.msg{border-left:3px solid var(--brand);background:var(--slate-50);border-radius:0 14px 14px 0;padding:12px 16px;color:var(--sl-heading);font-size:15px}
+.msg small{display:block;font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--sl-muted);margin-bottom:2px}
+.msg.gone{border-left-color:var(--field-border);color:var(--sl-muted);font-style:italic}
+.ar{display:grid;grid-template-columns:104px 88px minmax(0,1fr);gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--sl-line)}
+.ar:last-child{border-bottom:0}
+.ar .nm{font:700 15px var(--font-display);color:var(--sl-heading)}
+.pips{display:flex;gap:3px}.pips i{width:100%;height:8px;border-radius:9999px;background:var(--slate-200);display:block}.pips i.on{background:var(--brand)}
+.ar.worst .pips i.on{background:var(--d1)}
+.ar .d{font-size:14px;color:var(--sl-muted)}.ar .d b{color:var(--sl-heading);font-weight:600}
+.ar.worst{background:var(--amber-50);border-radius:12px;padding:10px 12px;border-bottom:0;margin:2px 0}
+.tipbox{background:var(--blue-50);border:1px solid var(--blue-200);border-radius:16px;padding:14px 18px}
+.tipbox b{display:block;font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--blue-600);margin-bottom:2px}
+.tipbox p{color:var(--sl-heading);font-size:16px}
+table.cmp{width:100%;border-collapse:collapse;font-size:14.5px}
+table.cmp th,table.cmp td{padding:8px 6px;text-align:left;border-bottom:1px solid var(--sl-line);color:var(--sl-heading)}
+table.cmp th{font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--sl-muted)}
+table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums}
+.gapv{font-weight:700}.gapv.neg{color:var(--amber-700)}.gapv.pos{color:var(--green-700)}
+
+/* Step 4: growth */
+.grow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.gr{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--sl-line)}
+.gr:last-child{border-bottom:0}
+.gr .nm{font:700 15px var(--font-display);color:var(--sl-heading)}
+.twin{display:grid;gap:5px}
+.twin i{display:block;height:8px;border-radius:9999px;background:var(--slate-200);overflow:hidden}
+.twin i b{display:block;height:100%;border-radius:9999px}
+.twin .p b{background:var(--d3)}.twin .c b{background:var(--brand)}
+.gr .v{display:flex;gap:8px;align-items:center;white-space:nowrap}
+.gr .v strong{font:800 17px var(--font-display);color:var(--sl-heading);min-width:34px;text-align:right}
+.wins{background:var(--green-50);border:1px solid var(--green-200);border-radius:16px;padding:14px 18px;margin-bottom:16px;color:var(--sl-heading);font-size:15px}
+.tb{display:grid;gap:12px}
+.tb .row{display:grid;gap:5px}
+.tb .row div{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;color:var(--sl-heading)}
+.tb .row div span:last-child{color:var(--sl-muted);font-variant-numeric:tabular-nums}
+.tb .bar{height:10px;border-radius:9999px;background:var(--slate-200);overflow:hidden}.tb .bar b{display:block;height:100%;background:var(--brand);border-radius:9999px}
+.tb .row.lowest .bar b{background:var(--d1)}
+
+/* Empty & few */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 22px}
+.step{border:1px solid var(--sl-line);border-radius:16px;padding:16px;display:grid;gap:6px}
+.step .n{width:30px;height:30px;border-radius:50%;background:var(--blue-100);color:var(--blue-600);display:grid;place-items:center;font:800 14px var(--font-display)}
+.step b{font:700 16px var(--font-display);color:var(--sl-heading)}
+
+/* How + data map */
+details.how summary{cursor:pointer;font:800 20px var(--font-display);color:var(--sl-heading);list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.how summary::-webkit-details-marker{display:none}
+details.how .body{display:grid;gap:14px;margin-top:16px;font-size:14.5px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}.stats span{border:1px solid var(--sl-line);border-radius:14px;padding:10px 16px;font-size:13.5px;color:var(--sl-muted);display:grid}
+.stats span b{font:800 22px var(--font-display);color:var(--sl-heading)}
+table.map{width:100%;border-collapse:collapse;font-size:14px}
+table.map th,table.map td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--sl-line);vertical-align:top;color:var(--sl-heading)}
+table.map th{font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--sl-muted)}
+.st{display:inline-block;border-radius:9999px;padding:2px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.st.have{background:var(--green-50);color:var(--green-700);border:1px solid var(--green-200)}
+.st.add{background:var(--amber-50);color:var(--amber-700);border:1px solid var(--amber-200)}
+.st.fixed{background:var(--blue-100);color:var(--blue-600)}
+.mapwrap{overflow-x:auto}
+
+/* State switching */
+body[data-state="results"] [data-only]:not([data-only~="results"]),
+body[data-state="few"] [data-only]:not([data-only~="few"]),
+body[data-state="new"] [data-only]:not([data-only~="new"]),
+body[data-state="off"] [data-only]:not([data-only~="off"]){display:none}
+
+@media (max-width:980px){
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .focus,.grow,.rv,.steps{grid-template-columns:1fr}
+  .pr{grid-template-columns:1fr}.pr .low{text-align:left}
+  .clist{max-height:none}
+}
+@media (max-width:640px){
+  .app{grid-template-columns:1fr}
+  .rail{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--sl-line);padding:8px}.rail a{min-width:72px}
+  .ar{grid-template-columns:1fr}.gr{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-state="results">
+
+<div class="draft-bar">
+  <span class="tag">Draft v2</span><b>My prompt scores: learn from your own chats</b>
+  <div class="seg" role="group" aria-label="Preview state">
+    <button type="button" data-set="results" aria-pressed="true">With results (12 chats)</button>
+    <button type="button" data-set="few" aria-pressed="false">Almost there (3 chats)</button>
+    <button type="button" data-set="new" aria-pressed="false">New employee</button>
+    <button type="button" data-set="off" aria-pressed="false">Switched off</button>
+  </div>
+  <button type="button" class="theme" id="theme" aria-label="Toggle dark mode">◐</button>
+</div>
+
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg>Chat</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Attendance</a>
+    <a href="#" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Scores<span class="dot" data-only="results few">3</span></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Plugins</a>
+  </nav>
+
+  <main class="main"><div class="stack">
+
+    <header class="head">
+      <span class="eyebrow">My prompt scores</span>
+      <h1>Learn from your own chats</h1>
+      <p>Each chat is scored 1 to 5 on five areas of how you write to the AI. This page turns those scores into one thing to work on, shows where you lose points, and lets you review each chat. It describes your prompting only, not your work or performance, and only you can see it.</p>
+    </header>
+
+    <!-- OFF -->
+    <section class="card" data-only="off">
+      <h2>Scoring isn't switched on yet</h2>
+      <p class="sub">Your administrator hasn't turned on prompt scoring, so none of your chats are being scored.</p>
+      <a class="btn outline" href="#">Back to chat</a>
+    </section>
+
+    <!-- NEW -->
+    <section class="card" data-only="new">
+      <h2>Your first score is on its way</h2>
+      <p class="sub">You don't have a scored chat yet. Here is what happens next.</p>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><b>Chat as you normally do</b><p class="note">Use the AI for real work.</p></div>
+        <div class="step"><span class="n">2</span><b>Give it about 15 minutes</b><p class="note">A chat is scored once it has been quiet for a while.</p></div>
+        <div class="step"><span class="n">3</span><b>Review it here</b><p class="note">You'll see what scored low, what a better version looks like, and a tip.</p></div>
+      </div>
+      <a class="btn primary" href="#">Start a chat</a>
+    </section>
+    <section class="card" data-only="new">
+      <h2>What this page will teach you</h2>
+      <p class="sub">After 5 scored chats it finds your pattern: the area you lose points in most often.</p>
+      <div class="steps">
+        <div class="step"><b>1 · Your focus</b><p class="note">One area to work on, with a short checklist for your next chat.</p></div>
+        <div class="step"><b>2 · Your patterns</b><p class="note">How often each area scored low across your chats.</p></div>
+        <div class="step"><b>3 · Your chats</b><p class="note">Open any chat to see its scores, what each level means, and how it compares with your best.</p></div>
+      </div>
+    </section>
+
+    <!-- BANNER -->
+    <div class="banner" data-only="results few">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--blue-600)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+      <span><b>3 chats were scored since your last visit.</b> <span class="note">Your lowest-scoring recent chat is open in step 3.</span></span><span class="spacer"></span><a class="link" href="#review">Go to my chats</a>
+    </div>
+
+    <!-- STRIP -->
+    <section class="strip" id="strip" data-only="results few"></section>
+
+    <!-- FEW: progress -->
+    <section class="card" data-only="few">
+      <h2>2 more scored chats unlock your focus and patterns</h2>
+      <p class="sub">Patterns need at least 5 scored chats, so one unusual chat can't decide your advice. You can already review each scored chat below.</p>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3"><span style="width:60%"></span></div>
+      <p class="note"><b class="num">3 of 5</b> scored chats.</p>
+    </section>
+
+    <!-- STEP 1 -->
+    <section class="card" data-only="results">
+      <span class="stepno"><i>1</i><span class="eyebrow">Your focus</span></span>
+      <h2>Work on one thing at a time</h2>
+      <p class="sub">We pick the area where you score lowest across your scored chats. Fix this first and your overall score rises the most.</p>
+      <div class="focus" id="focus"></div>
+      <span class="src">Computed from your stored scores. The checklist is fixed guidance written for each area, not AI output.</span>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="card" data-only="results">
+      <span class="stepno"><i>2</i><span class="eyebrow">Your patterns</span></span>
+      <h2>Where you lose points</h2>
+      <p class="sub">How your scores spread in each area. Low means a score of 1 or 2.</p>
+      <div id="insight"></div>
+      <div class="pat" id="pat"></div>
+      <div class="legend" id="legend"></div>
+      <span class="src">Counted from your stored scores. "n/a" Refinement chats (one message from you) are left out.</span>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="card" id="review" data-only="results few">
+      <span class="stepno"><i data-only="results">3</i><i data-only="few">1</i><span class="eyebrow">Your chats</span></span>
+      <h2>Review a chat</h2>
+      <p class="sub">Pick a chat to see what scored low, what each score means, and how it compares with your best chat on the same topic.</p>
+      <div class="rv">
+        <div><div class="filters" id="filters" role="group" aria-label="Filter chats"></div><div class="clist" id="clist"></div></div>
+        <div class="detail" id="detail" aria-live="polite"></div>
+      </div>
+      <span class="src">Scores, task and tip are stored results. "Your message" is read from your own chat, with no AI call. The AI gives no reasons per score, so each score is explained by the written meaning of its level.</span>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="card" data-only="results">
+      <span class="stepno"><i>4</i><span class="eyebrow">Your growth</span></span>
+      <h2>Are you getting better?</h2>
+      <p class="sub">Your last 90 days compared with the 90 days before, and where in your work you score lowest.</p>
+      <div id="wins"></div>
+      <div class="grow">
+        <div><h4 class="h4" style="margin-bottom:6px">By area · before vs now</h4><div id="gr"></div><div class="legend" style="margin-top:10px"><span style="--c:var(--d3)">Previous 90 days</span><span style="--c:var(--brand)">Last 90 days</span></div></div>
+        <div><h4 class="h4" style="margin-bottom:10px">By topic · average score</h4><div class="tb" id="tb"></div><p class="note" id="tbn" style="margin-top:14px"></p></div>
+      </div>
+      <span class="src">Computed from your stored scores and the topics the AI picked for each chat. A change under 0.3 is called steady.</span>
+    </section>
+
+    <!-- HOW -->
+    <section class="card" data-only="results few">
+      <details class="how">
+        <summary>How scoring works <span class="note" style="font-weight:500;font-family:var(--font-body)">Show</span></summary>
+        <div class="body">
+          <p>An AI reads each finished chat and rates five areas from 1 to 5 against a written guide. Thryve works out every average, count and trend itself, and never asks the AI when you open this page. Nobody is ranked, and this isn't a measure of how well you do your job.</p>
+          <div class="stats" data-only="results"><span><b class="num">36</b>scored</span><span><b class="num">4</b>waiting to be scored</span><span><b class="num">1</b>changed after scoring</span><span><b class="num">1</b>couldn't be scored</span></div>
+          <p class="note" data-only="results">Demo counts. "Waiting" chats are scored about 15 minutes after they go quiet. "Changed after scoring" chats had new messages and will be scored again.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- DATA MAP -->
+    <section class="card">
+      <span class="eyebrow">Draft notes</span>
+      <h2 style="margin-top:6px">Where every block gets its data</h2>
+      <p class="sub">Nothing on this page needs a new AI call or a new AI field. "Small addition" means the number is already derivable from stored rows but the screen's data call doesn't send it yet.</p>
+      <div class="mapwrap"><table class="map">
+        <thead><tr><th>Block</th><th>Source</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Overall score, chats scored, strongest area</td><td>Stored scores, averaged by code</td><td><span class="st have">Exists today</span></td></tr>
+          <tr><td>Task label, topics, tip per chat</td><td>Stored with each analysis</td><td><span class="st have">Exists today</span></td></tr>
+          <tr><td>Change vs previous 90 days, per area</td><td>Stored scores of the previous period</td><td><span class="st add">Small addition (today only overall is compared)</span></td></tr>
+          <tr><td>Focus area, last 6 chats, goal progress</td><td>Stored scores, newest first</td><td><span class="st add">Small addition</span></td></tr>
+          <tr><td>Low-score counts and score spread</td><td>Count of stored scores 1 to 5 per area</td><td><span class="st add">Small addition</span></td></tr>
+          <tr><td>Averages by topic, weakest area in a topic</td><td>Stored scores grouped by stored topic IDs</td><td><span class="st add">Small addition</span></td></tr>
+          <tr><td>Best chat on the same topic</td><td>Compared from stored scores in the recent list</td><td><span class="st have">Computable from the recent list</span></td></tr>
+          <tr><td>"Your message" excerpt</td><td>Your own first message, about 300 characters, never for deleted chats</td><td><span class="st add">Small addition</span></td></tr>
+          <tr><td>What each level means, "before you send" checklists</td><td>Rubric v1 wording, written once in the app</td><td><span class="st fixed">New fixed text</span></td></tr>
+          <tr><td>Level names (Starting to Excellent)</td><td>Derived from the average. Proposed names.</td><td><span class="st fixed">New fixed text</span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="note" style="margin-top:14px">Honesty rule: the AI does not give a reason for each score (decided earlier), so this page never claims to know why a score was given. It shows the written meaning of the level, your own message, and the tip.</p>
+    </section>
+
+  </div></main>
+</div>
+
+<script>
+/* ---------- Demo data (the real page reads these from the stored analysis) ---------- */
+const NAMES=['Clarity','Context','Specifics','Refinement','Verification'];
+const WORD=['','Starting','Basic','Developing','Strong','Excellent'];
+const RUBRIC={
+ Clarity:['','Goal missing, contradictory, or impossible to tell','Goal can be guessed but is vague','Goal stated but ambiguous in places','Goal clear, only a minor ambiguity','Goal unmistakable, only one way to read it'],
+ Context:['','No background at all','A hint of background','Some background: the situation, or the audience, or the reason','Most background; the audience or the purpose is missing','Situation, audience and purpose all given'],
+ Specifics:['','No concrete details','One or two vague details','Some concrete details, key ones missing','Most needed details: format, length, tone, constraints','Every needed detail given, nothing left to guess'],
+ Refinement:['','Accepts the first answer, no follow-up','One minor follow-up ("ok", "again")','One useful correction or request for a change','Several targeted follow-ups that improve the result','Iterates deliberately, each follow-up building on the last'],
+ Verification:['','No checking, or accepts claims without question','Vague doubt ("are you sure?") with no specific check','Asks about part of the answer, or for one source','Asks for sources, or checks specific facts or figures','Systematically verifies facts, figures and sources']
+};
+const CHECK={
+ Clarity:['Say the one thing you want in your first sentence','Describe what a finished answer looks like','Reread it once and remove anything that could mean two things'],
+ Context:['Say who the result is for','Say why you need it','Give the situation in one line'],
+ Specifics:['Name the format: email, table, bullet list','Give a length, for example "under 100 words"','State the tone and what to avoid'],
+ Refinement:['Read the first answer, then change one thing','Build on the last reply instead of starting over','Say what is already right so it keeps it'],
+ Verification:['Ask where a claim comes from','Check one figure or date yourself','Ask "what might be wrong here?" before you use it']
+};
+const ALL=[
+ {t:'Q3 client follow-up email',d:'Nov 28',task:'Drafting a customer email',topics:['Writing'],s:[4,3,4,3,2],msg:'Write a follow-up email to Mr. Reyes about our Q3 report. Keep it friendly.',tip:'Ask the AI to double-check any figure before you send it.'},
+ {t:'Spreadsheet formula help',d:'Nov 27',task:'Fixing a spreadsheet formula',topics:['Data & spreadsheets'],s:[4,2,2,null,3],msg:'my vlookup shows #N/A how do i fix',tip:'Paste an example row so the AI can match your real data.'},
+ {t:'Meeting notes summary',d:'Nov 25',task:'Summarizing meeting notes',topics:['Summaries','Writing'],s:[3,2,2,3,2],msg:'summarize these notes',tip:'Say how long the summary should be and who will read it.'},
+ {t:'Old pricing draft',d:'Nov 22',task:'Writing a pricing proposal',topics:['Writing'],s:[4,3,4,3,3],msg:null,tip:'Ask the AI to double-check any figure before you send it.',del:true},
+ {t:'Onboarding checklist',d:'Nov 20',task:'Building a checklist',topics:['Planning'],s:[5,4,4,4,4],msg:'Build an onboarding checklist for a new sales hire in week one. It is for their manager to track. Use a table with owner and due date.',tip:'Strong prompt. Ask for sources on any policy it mentions.'},
+ {t:'Competitor research',d:'Nov 14',task:'Researching competitors',topics:['Research'],s:[3,3,2,2,1],msg:'who are our main competitors in the Philippines',tip:'Ask where each claim comes from before you rely on it.'},
+ {t:'Weekly report draft',d:'Nov 10',task:'Drafting a weekly report',topics:['Writing'],s:[4,3,3,3,2],msg:'Draft my weekly report from these bullet points, short and formal.',tip:'Check the numbers against your own data before sending.'},
+ {t:'Excel pivot table',d:'Nov 6',task:'Building a pivot table',topics:['Data & spreadsheets'],s:[3,2,2,null,2],msg:'how to make pivot table for sales',tip:'Tell the AI which columns you have and what you want to total.'},
+ {t:'Email to vendor',d:'Oct 30',task:'Drafting a vendor email',topics:['Writing'],s:[4,4,4,4,3],msg:'Write a polite email to our packaging vendor asking for a revised quote for 5,000 units by Friday. Under 120 words.',tip:'Great detail. Ask it to flag any assumption it made.'},
+ {t:'Policy question',d:'Oct 21',task:'Looking up a company policy',topics:['Research'],s:[3,2,2,2,1],msg:'what is the leave policy',tip:'Say which company and country, and ask for the source.'},
+ {t:'Slide outline',d:'Oct 12',task:'Outlining a presentation',topics:['Planning'],s:[4,3,3,3,2],msg:'Outline 8 slides for our product launch for the sales team.',tip:'Name the goal of the talk so the outline fits it.'},
+ {t:'Meeting agenda',d:'Oct 2',task:'Drafting a meeting agenda',topics:['Planning'],s:[4,3,3,null,2],msg:'Make an agenda for a one hour team meeting about Q4 targets.',tip:'Ask it to check the agenda fits in the hour.'}
+];
+const PREV={areas:[3.6,2.9,2.2,2.2,2.4]};PREV.overall=PREV.areas.reduce((x,y)=>x+y,0)/5;
+
+/* ---------- Computation (all by code, like the real server) ---------- */
+const ok=a=>a.filter(x=>x!==null);
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const avgOf=c=>mean(ok(c.s));
+const f1=v=>v.toFixed(1);
+const lvl=v=>Math.max(1,Math.min(5,Math.floor(v+1e-9)));
+function areaStats(list){return NAMES.map((n,i)=>{const vals=list.map(c=>c.s[i]).filter(v=>v!==null);const counts=[0,0,0,0,0];vals.forEach(v=>counts[v-1]++);
+  return {i,n,avg:mean(vals),n_:vals.length,counts,low:counts[0]+counts[1],na:list.length-vals.length,recent:list.map(c=>c.s[i]).filter(v=>v!==null).slice(0,6).reverse()}})}
+const lowestOf=a=>a.reduce((x,y)=>y.avg<x.avg?y:x);
+const cls=v=>v<=2?'low':v>=4?'hi':'mid';
+const pips=(v)=>'<div class="pips" aria-hidden="true">'+[1,2,3,4,5].map(k=>'<i class="'+(k<=v?'on':'')+'"></i>').join('')+'</div>';
+const chip=(d)=>Math.abs(d)<0.3?'<span class="chip">Steady</span>':'<span class="chip '+(d>0?'up':'down')+'">'+(d>0?'▲ Improving ':'▼ Slipping ')+f1(Math.abs(d))+'</span>';
+
+let LIST=ALL,SEL=0,FILTER='all';
+
+function renderStrip(){
+  const avgs=LIST.map(avgOf),overall=mean(avgs),st=areaStats(LIST),best=st.reduce((x,y)=>y.avg>x.avg?y:x);
+  const delta=LIST===ALL?overall-PREV.overall:null;
+  document.getElementById('strip').innerHTML=
+   '<div class="stat"><span class="l">Overall score</span><strong class="num">'+f1(overall)+' <small>/ 5</small></strong><span class="note">'+WORD[lvl(overall)]+'</span></div>'+
+   '<div class="stat"><span class="l">Since the 90 days before</span><strong class="num">'+(delta===null?'—':(delta>=0?'+':'')+f1(delta))+'</strong><span class="note">'+(delta===null?'Not enough earlier chats':'Overall average change')+'</span></div>'+
+   '<div class="stat"><span class="l">Chats scored</span><strong class="num">'+LIST.length+'</strong><span class="note">'+(LIST===ALL?'Of 42 in the last 90 days':'So far')+'</span></div>'+
+   '<div class="stat"><span class="l">Strongest area</span><strong>'+best.n+'</strong><span class="note num">'+f1(best.avg)+' / 5 on average</span></div>';
+}
+
+function renderFocus(){
+  const st=areaStats(ALL),f=lowestOf(st),L=lvl(f.avg),target=L+1,last5=ok(ALL.map(c=>c.s[f.i])).slice(0,5),cur=mean(last5);
+  document.getElementById('focus').innerHTML=
+  '<div><h4 class="h4">Your lowest area</h4><h3>'+f.n+'</h3>'+
+   '<p>Average <b class="num">'+f1(f.avg)+' / 5</b>. You scored 2 or lower in <b class="num">'+f.low+' of '+f.n_+'</b> chats.</p>'+
+   '<p class="h4" style="margin-top:16px">Your last '+f.recent.length+' scores, oldest to newest</p>'+
+   '<div class="dots">'+f.recent.map(v=>'<span class="'+cls(v)+' num">'+v+'</span>').join('')+'</div>'+
+   '<div class="goal"><b>Goal:</b> average '+target+'.0 or better on your next 5 chats<div class="progress"><span style="width:'+Math.min(100,cur/target*100)+'%"></span></div>'+
+   '<span class="note num">Last 5 chats: '+f1(cur)+' average, '+(cur>=target?'goal reached':f1(target-cur)+' to go')+'</span></div></div>'+
+  '<div><div class="lvs"><div class="lv"><b>Where you are · level '+L+'</b>'+RUBRIC[f.n][L]+'</div><div class="lv next"><b>Next · level '+target+'</b>'+RUBRIC[f.n][target]+'</div></div>'+
+   '<h4 class="h4">Before you send your next prompt</h4><ul class="check">'+CHECK[f.n].map((t,k)=>'<li><label><input type="checkbox"> '+t+'</label></li>').join('')+'</ul>'+
+   '<a class="btn primary" href="#">Try it in a new chat</a></div>';
+}
+
+function renderPatterns(){
+  const st=areaStats(ALL).sort((a,b)=>b.low/b.n_-a.low/a.n_),top=st[0];
+  document.getElementById('insight').innerHTML='<div class="insight"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--amber-700)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span><b>Your most repeated miss is '+top.n+'.</b> You scored 2 or lower in it in '+top.low+' of '+top.n_+' chats ('+Math.round(top.low/top.n_*100)+'%).</span></div>';
+  const col=['var(--d1)','var(--d2)','var(--d3)','var(--d4)','var(--d5)'];
+  document.getElementById('pat').innerHTML=st.map((a,k)=>'<div class="pr'+(k===0?' top':'')+'"><span class="nm">'+a.n+'</span>'+
+   '<div class="dist" role="img" aria-label="'+a.n+': '+a.counts.map((c,j)=>c+' chats scored '+(j+1)).join(', ')+'">'+a.counts.map((c,j)=>c?'<i style="width:'+(c/a.n_*100)+'%;background:'+col[j]+'" title="'+c+' chats scored '+(j+1)+'"></i>':'').join('')+'</div>'+
+   '<span class="low"><b class="num">'+a.low+' of '+a.n_+'</b> low'+(a.na?' <span class="note">('+a.na+' n/a)</span>':'')+'</span></div>').join('');
+  document.getElementById('legend').innerHTML=[1,2,3,4,5].map(k=>'<span style="--c:'+col[k-1]+'">Score '+k+'</span>').join('');
+}
+
+function renderReview(){
+  const filt=c=>FILTER==='all'||(FILTER==='low'&&avgOf(c)<3)||(FILTER==='high'&&avgOf(c)>=4);
+  const idx=LIST.map((c,i)=>i).filter(i=>filt(LIST[i]));
+  if(!idx.includes(SEL))SEL=idx[0]??-1;
+  document.getElementById('filters').innerHTML=[['all','All'],['low','Below 3'],['high','4 and up']].map(([k,l])=>'<button type="button" data-f="'+k+'" aria-pressed="'+(FILTER===k)+'">'+l+'</button>').join('');
+  document.getElementById('clist').innerHTML=idx.length?idx.map(i=>{const c=LIST[i],a=avgOf(c),m=c.s.map((v,j)=>v===null?99:v),w=m.indexOf(Math.min(...m));
+   return '<button type="button" class="ci" data-i="'+i+'" aria-pressed="'+(i===SEL)+'"><b>'+c.t+'</b><span class="sc num">'+f1(a)+'</span><small>'+c.d+' · '+c.task+'</small><span class="miss">Biggest miss: '+NAMES[w]+'</span></button>'}).join(''):'<p class="note">No chats match.</p>';
+  renderDetail();
+}
+function renderDetail(){
+  const el=document.getElementById('detail');if(SEL<0){el.innerHTML='<p class="note">Choose a chat on the left.</p>';return}
+  const c=LIST[SEL],a=avgOf(c),m=c.s.map(v=>v===null?99:v),w=m.indexOf(Math.min(...m)),wv=c.s[w];
+  const shared=x=>c.topics.find(t=>x.topics.includes(t));
+  const pool=ALL.filter(x=>x!==c&&shared(x)&&!x.del),best=pool.sort((x,y)=>avgOf(y)-avgOf(x))[0],topic=best?shared(best):c.topics[0];
+  let cmp='';
+  if(LIST===ALL){
+    if(best&&avgOf(best)>a){cmp='<div><h4 class="h4" style="margin-bottom:6px">Compared with your best '+topic+' chat: "'+best.t+'" ('+f1(avgOf(best))+')</h4><table class="cmp"><thead><tr><th>Area</th><th class="n">This chat</th><th class="n">Your best</th><th class="n">Gap</th></tr></thead><tbody>'+
+      NAMES.map((n,i)=>{const x=c.s[i],y=best.s[i];if(x===null||y===null)return '<tr><td>'+n+'</td><td class="n">n/a</td><td class="n">'+(y===null?'n/a':y)+'</td><td class="n">—</td></tr>';const g=x-y;return '<tr><td>'+n+'</td><td class="n">'+x+'</td><td class="n">'+y+'</td><td class="n"><span class="gapv '+(g<0?'neg':g>0?'pos':'')+'">'+(g>0?'+':'')+g+'</span></td></tr>'}).join('')+'</tbody></table></div>';}
+    else if(best){cmp='<p class="note"><b>This is your best '+topic+' chat so far.</b> Use it as your example for the next one.</p>';}
+  }
+  el.innerHTML='<div><h3>'+c.t+'</h3><div class="meta"><span>'+c.d+'</span><span>·</span><span>'+c.task+'</span>'+c.topics.map(t=>'<span class="tag-sm">'+t+'</span>').join('')+'<span style="margin-left:auto;font:800 22px var(--font-display);color:var(--sl-heading)" class="num">'+f1(a)+' <small style="font:500 13px var(--font-body);color:var(--sl-muted)">/ 5</small></span></div></div>'+
+  (c.del?'<div class="msg gone"><small>Your message</small>Not shown. You deleted this chat. Its score is kept.</div>':'<div class="msg"><small>Your message</small>“'+c.msg+'”</div>')+
+  '<div>'+NAMES.map((n,i)=>{const v=c.s[i];if(v===null)return '<div class="ar"><span class="nm">'+n+'</span><span class="num">n/a</span><span class="d">You sent one message, so there was no answer to follow up on.</span></div>';
+    return '<div class="ar'+(i===w?' worst':'')+'"><span class="nm">'+n+'</span>'+pips(v)+'<span class="d"><b class="num">'+v+' / 5</b> · '+RUBRIC[n][v]+(i===w?' <b style="color:var(--amber-700)">· Biggest miss</b>':'')+'</span></div>'}).join('')+'</div>'+
+  (wv<5?'<div class="lv next"><b>To score '+(wv+1)+' in '+NAMES[w]+'</b>'+RUBRIC[NAMES[w]][wv+1]+'</div>':'')+
+  '<div class="tipbox"><b>Tip for this chat</b><p>'+c.tip+'</p></div>'+cmp+
+  (c.del?'':'<div><a class="btn outline sm" href="#">Open this chat</a></div>');
+}
+function renderGrowth(){
+  const st=areaStats(ALL),imp=st.filter((a,i)=>a.avg-PREV.areas[i]>=0.3);
+  document.getElementById('wins').innerHTML=imp.length?'<div class="wins"><b>What\'s working:</b> '+imp.map(a=>a.n+' is up '+f1(a.avg-PREV.areas[a.i])+' (from '+f1(PREV.areas[a.i])+' to '+f1(a.avg)+')').join('; ')+'.</div>':'';
+  document.getElementById('gr').innerHTML=st.map(a=>{const p=PREV.areas[a.i],d=a.avg-p;return '<div class="gr"><span class="nm">'+a.n+'</span><div class="twin"><i class="p"><b style="width:'+p/5*100+'%"></b></i><i class="c"><b style="width:'+a.avg/5*100+'%"></b></i></div><span class="v">'+chip(d)+'<strong class="num">'+f1(a.avg)+'</strong></span></div>'}).join('');
+  const T={};ALL.forEach(c=>c.topics.forEach(t=>(T[t]=T[t]||[]).push(c)));
+  const rows=Object.entries(T).map(([t,cs])=>({t,cs,avg:mean(cs.map(avgOf))})).sort((x,y)=>y.avg-x.avg);
+  const eligible=rows.filter(r=>r.cs.length>=2),low=eligible.length?eligible.reduce((x,y)=>y.avg<x.avg?y:x):null;
+  document.getElementById('tb').innerHTML=rows.map(r=>'<div class="row'+(low&&r===low?' lowest':'')+'"><div><span>'+r.t+'</span><span>'+f1(r.avg)+' · '+r.cs.length+' chat'+(r.cs.length>1?'s':'')+'</span></div><div class="bar"><b style="width:'+r.avg/5*100+'%"></b></div></div>').join('');
+  if(low){const as=areaStats(low.cs),wk=lowestOf(as);document.getElementById('tbn').innerHTML='<b>'+low.t+'</b> is where you score lowest. The weakest area there is <b>'+wk.n+'</b> ('+f1(wk.avg)+'). Topics with a single chat are shown but not compared.';}
+}
+
+function renderAll(){renderStrip();renderReview();if(LIST===ALL){renderFocus();renderPatterns();renderGrowth()}}
+
+document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){FILTER=b.dataset.f;renderReview()}});
+document.getElementById('clist').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){SEL=+b.dataset.i;renderReview()}});
+document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{
+  const s=b.dataset.set;document.body.dataset.state=s;
+  document.querySelectorAll('[data-set]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  LIST=s==='few'?ALL.slice(0,3):ALL;FILTER='all';
+  /* open the weakest of the newest chats first: that is where the learning is */
+  const first=LIST.slice(0,5).map((c,i)=>[avgOf(c),i]).filter(([a,i])=>!LIST[i].del).sort((x,y)=>x[0]-y[0])[0];SEL=first?first[1]:0;
+  renderAll();window.scrollTo({top:0,behavior:'smooth'});
+}));
+document.getElementById('theme').addEventListener('click',()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('sl-theme',n)}catch(e){}});
+SEL=(()=>{const f=ALL.slice(0,5).map((c,i)=>[avgOf(c),i]).filter(([a,i])=>!ALL[i].del).sort((x,y)=>x[0]-y[0])[0];return f?f[1]:0})();
+renderAll();
+</script>
+</body>
+</html>

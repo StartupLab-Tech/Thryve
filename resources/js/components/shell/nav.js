@@ -9,6 +9,7 @@ export function railItems(user) {
         { id: '/attendance', label: 'Attendance', icon: 'clock' },
         { id: '/scores', label: 'Scores', icon: 'star', title: 'My prompt scores' },
         { id: '/plugins', label: 'Plugins', icon: 'globe', title: 'Plugins' },
+        { id: '/bug-tracking', label: 'Bugs', icon: 'alert', title: 'Bug Tracking' },
     ];
     if (isAdmin(user)) {
         items.push(

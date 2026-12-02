@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thryve · My prompt scores (draft)</title>
+<script>try{var t=localStorage.getItem('sl-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens copied from StartupLab_Brand_Design_System.html (light default, dark follows system or the toggle) */
+:root{
+  --blue-600:#315eef;--blue-700:#2447cc;--blue-500:#5b82f5;--blue-200:#dbeafe;--blue-100:#eef2ff;--blue-50:#eff6ff;
+  --navy-900:#0f172a;--slate-700:#37404c;--slate-500:#64748b;--slate-200:#e2e8f0;--slate-100:#f1f5f9;--slate-50:#f8fafc;
+  --brand:#315eef;--brand-hover:#2447cc;--surface:#ffffff;--field-border:#cbd5e1;
+  --green-700:#15803d;--green-50:#ecfdf3;--green-200:#bbf0cf;--amber-700:#b45309;--amber-50:#fffbeb;--amber-200:#fde1a8;
+  --sl-text:var(--slate-700);--sl-heading:var(--navy-900);--sl-muted:var(--slate-500);--sl-line:var(--slate-200);
+  --sl-accent-soft:rgba(49,94,239,.12);--sl-accent-shadow:rgba(49,94,239,.28);
+  --font-display:'DM Sans','Inter',system-ui,sans-serif;--font-body:'Inter',system-ui,-apple-system,sans-serif;
+  --sh-sm:0 2px 8px rgba(15,23,42,.05);--sh-md:0 10px 30px rgba(15,23,42,.08);--sh-blue:0 8px 18px var(--sl-accent-shadow);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --blue-600:#7f9cff;--blue-700:#a9bdff;--blue-500:#5b82f5;--blue-200:#2b3a73;--blue-100:#1b2652;--blue-50:#141d3d;
+  --navy-900:#f1f5f9;--slate-700:#cbd5e1;--slate-500:#94a3b8;--slate-200:#26334d;--slate-100:#1a2438;--slate-50:#0b1220;
+  --surface:#111a2e;--field-border:#3a4863;--green-700:#4ade80;--green-50:#0f2a1c;--green-200:#1f5a37;--amber-700:#fbbf24;--amber-50:#2b2110;--amber-200:#5a4210;
+  --sl-accent-soft:rgba(127,156,255,.22);--sh-sm:0 2px 8px rgba(0,0,0,.35);--sh-md:0 10px 30px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--slate-50);color:var(--sl-text);font:400 15px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;color:var(--sl-heading);font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+
+/* Draft-only toolbar */
+.draft-bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--sl-line);padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.draft-bar b{font:800 14px var(--font-display);color:var(--sl-heading)}
+.draft-bar .tag{font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--blue-600);background:var(--blue-100);border-radius:9999px;padding:4px 10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid var(--sl-line);background:var(--surface);color:var(--sl-heading);border-radius:9999px;padding:7px 14px;font-size:14px;font-weight:500;transition:border-color 200ms var(--ease),color 200ms var(--ease),background 200ms var(--ease)}
+.seg button:hover{border-color:var(--brand);color:var(--blue-600)}
+.seg button[aria-pressed=true]{background:var(--blue-100);border-color:var(--brand);color:var(--blue-600);font-weight:600}
+.theme{margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--sl-line);background:var(--surface);color:var(--sl-heading);font-size:17px}
+
+/* App shell */
+.app{display:grid;grid-template-columns:88px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.rail{background:var(--surface);border-right:1px solid var(--sl-line);padding:16px 10px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.rail a{display:grid;justify-items:center;gap:2px;padding:10px 4px;border-radius:12px;color:var(--sl-muted);font-size:12.5px;font-weight:600;text-decoration:none;position:relative}
+.rail a svg{width:22px;height:22px}
+.rail a.on{background:var(--blue-100);color:var(--blue-600)}
+.rail .dot{position:absolute;top:8px;right:20px;min-width:18px;height:18px;border-radius:9999px;background:var(--brand);color:#fff;font:700 11px/18px var(--font-body);text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--surface)}
+.main{padding:28px clamp(16px,3vw,40px) 64px;max-width:1180px;width:100%}
+.stack{display:grid;gap:24px}
+
+/* Header */
+.eyebrow{font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--blue-600)}
+.head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end}
+.head h1{font-size:clamp(28px,4vw,38px);margin:6px 0 8px}
+.head p{max-width:640px;color:var(--sl-muted)}
+.period{font-size:14px;color:var(--sl-muted);border:1px solid var(--sl-line);background:var(--surface);border-radius:9999px;padding:8px 16px}
+
+/* Buttons: full pills, one primary per view */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:9999px;border:1.5px solid transparent;font-weight:600;font-size:15px;text-decoration:none;transition:background 200ms var(--ease),border-color 200ms var(--ease),transform 200ms var(--ease)}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:var(--sh-blue)}
+.btn.primary:hover{background:var(--brand-hover)}
+.btn.outline{background:var(--surface);border-color:var(--field-border);color:var(--sl-heading)}
+.btn.outline:hover{border-color:var(--brand);color:var(--blue-600)}
+.btn.ghost{background:none;color:var(--blue-600);padding:0 12px;min-height:36px}
+.btn.sm{min-height:36px;padding:0 16px;font-size:14px}
+a.link,button.link{background:none;border:0;padding:0;color:var(--blue-600);font-weight:600;text-decoration:none}
+a.link:hover,button.link:hover{text-decoration:underline}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--sl-line);border-radius:20px;box-shadow:var(--sh-sm);padding:24px}
+.card h2{font-size:20px;margin-bottom:4px}
+.card .sub{color:var(--sl-muted);font-size:14px;margin-bottom:18px}
+.banner{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;background:var(--blue-50);border:1px solid var(--blue-200);border-radius:20px;padding:14px 20px;color:var(--sl-heading)}
+.banner b{font-weight:600}
+.banner .spacer{flex:1}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
+.score-card{display:grid;gap:18px;align-content:start}
+.score-top{display:flex;gap:22px;align-items:center}
+.ring{--p:68;flex:none;width:132px;height:132px;border-radius:50%;background:conic-gradient(var(--brand) calc(var(--p)*1%),var(--slate-200) 0);display:grid;place-items:center;position:relative}
+.ring::after{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--surface)}
+.ring div{position:relative;z-index:1;text-align:center;line-height:1}
+.ring strong{display:block;font:800 38px var(--font-display);color:var(--sl-heading)}
+.ring small{font-size:13px;color:var(--sl-muted)}
+.level{font:800 22px var(--font-display);color:var(--sl-heading);margin-bottom:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:9999px;padding:3px 11px;font-size:13px;font-weight:600;background:var(--slate-100);color:var(--sl-muted);white-space:nowrap}
+.chip.up{background:var(--green-50);color:var(--green-700);border:1px solid var(--green-200)}
+.chip.flat{background:var(--slate-100);color:var(--sl-muted)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:12.5px;color:var(--sl-muted);text-align:center}
+.scale span{border-top:3px solid var(--slate-200);padding-top:5px}
+.scale span.here{border-color:var(--brand);color:var(--blue-600);font-weight:700}
+.scale span.done{border-color:var(--blue-200)}
+.note{font-size:14px;color:var(--sl-muted)}
+
+/* Tips */
+.tips{display:grid;gap:12px;align-content:start}
+.tip{border:1px solid var(--sl-line);border-radius:16px;padding:16px 18px;display:grid;gap:8px;background:var(--surface)}
+.tip.first{border-color:var(--blue-200);background:var(--blue-50);padding:20px}
+.tip .lab{font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--blue-600)}
+.tip.first p.t{font:700 19px/1.4 var(--font-display);color:var(--sl-heading);letter-spacing:-.01em}
+.tip p.t{color:var(--sl-heading)}
+.tip .from{font-size:13px;color:var(--sl-muted)}
+.tip .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+
+/* Areas */
+.areas{display:grid;gap:4px}
+.area{border-bottom:1px solid var(--sl-line);padding:14px 0}
+.area:last-child{border-bottom:0}
+.area summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:6px 18px;align-items:center}
+.area summary::-webkit-details-marker{display:none}
+.area .nm{font:700 16px var(--font-display);color:var(--sl-heading)}
+.bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.bar i{height:10px;border-radius:9999px;background:var(--slate-200);overflow:hidden;display:block}
+.bar i b{display:block;height:100%;background:var(--brand);border-radius:9999px}
+.val{display:flex;gap:10px;align-items:center;justify-content:end;white-space:nowrap}
+.val strong{font:800 18px var(--font-display);color:var(--sl-heading)}
+.val .word{font-size:14px;color:var(--sl-muted);min-width:70px;text-align:right}
+.val .caret{width:18px;height:18px;color:var(--sl-muted);transition:transform 200ms var(--ease)}
+.area[open] .caret{transform:rotate(180deg)}
+.area.weak .nm::after{content:"Focus";margin-left:8px;font:700 11px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--blue-600);background:var(--blue-100);border-radius:9999px;padding:2px 8px;vertical-align:2px}
+.area .more{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;margin-left:148px}
+.lv{border-radius:14px;padding:12px 14px;font-size:14px;border:1px solid var(--sl-line);background:var(--slate-50)}
+.lv.next{background:var(--blue-50);border-color:var(--blue-200)}
+.lv b{display:block;font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--sl-muted);margin-bottom:2px}
+.lv.next b{color:var(--blue-600)}
+.lv span{color:var(--sl-heading)}
+
+/* Chart */
+.chart-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+svg.trend{width:100%;height:auto;display:block}
+.trend text{fill:var(--sl-muted);font:12.5px var(--font-body)}
+.trend .grid{stroke:var(--slate-200);stroke-width:1}
+.trend .line{fill:none;stroke:var(--brand);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.trend .pt{fill:var(--surface);stroke:var(--brand);stroke-width:2.5}
+
+/* Chat cards */
+.chats{display:grid;gap:12px}
+.chat{border:1px solid var(--sl-line);border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:start;transition:border-color 200ms var(--ease),transform 380ms var(--ease)}
+.chat:hover{border-color:var(--blue-500);transform:translateY(-3px)}
+.chat h3{font-size:17px;margin-bottom:2px}
+.chat .meta{font-size:13.5px;color:var(--sl-muted);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.chat .tipline{grid-column:1/-1;font-size:14.5px;color:var(--sl-heading);background:var(--slate-50);border-radius:12px;padding:10px 14px}
+.chat .tipline b{color:var(--blue-600);font-weight:600}
+.tag-sm{background:var(--blue-100);color:var(--blue-600);border-radius:9999px;padding:2px 10px;font-size:12.5px;font-weight:600}
+.pill-score{font:800 20px var(--font-display);color:var(--sl-heading);text-align:right}
+.pill-score small{display:block;font:500 12.5px var(--font-body);color:var(--sl-muted)}
+.mini{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;grid-column:1/-1}
+.mini div{font-size:12.5px;color:var(--sl-muted)}
+.mini div span{display:flex;justify-content:space-between;margin-bottom:3px}
+.mini div span b{color:var(--sl-heading);font-weight:600}
+.mini .bar{grid-template-columns:1fr}
+.deleted-note{font-size:13.5px;color:var(--sl-muted);font-style:italic}
+
+/* Empty / progress */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 22px}
+.step{border:1px solid var(--sl-line);border-radius:16px;padding:16px;display:grid;gap:6px}
+.step .n{width:30px;height:30px;border-radius:50%;background:var(--blue-100);color:var(--blue-600);display:grid;place-items:center;font:800 14px var(--font-display)}
+.step b{font:700 16px var(--font-display);color:var(--sl-heading)}
+.progress{height:12px;border-radius:9999px;background:var(--slate-200);overflow:hidden;margin:10px 0 8px}
+.progress span{display:block;height:100%;background:var(--brand);border-radius:9999px;transition:width 700ms var(--ease)}
+.preview-areas{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.preview-areas li{display:grid;grid-template-columns:130px 1fr;gap:16px;font-size:14.5px;align-items:center}
+.preview-areas b{font:700 16px var(--font-display);color:var(--sl-heading)}
+.alert-amber{background:var(--amber-50);border:1px solid var(--amber-200);color:var(--amber-700);border-radius:16px;padding:14px 18px;font-size:14.5px}
+.alert-amber b{color:var(--sl-heading)}
+
+/* How scoring works */
+details.how summary{cursor:pointer;font:800 20px var(--font-display);color:var(--sl-heading);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.how summary::-webkit-details-marker{display:none}
+details.how .body{display:grid;gap:14px;margin-top:16px;font-size:14.5px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stats span{border:1px solid var(--sl-line);border-radius:14px;padding:10px 16px;font-size:13.5px;color:var(--sl-muted);display:grid}
+.stats span b{font:800 22px var(--font-display);color:var(--sl-heading)}
+
+/* Elsewhere */
+.else{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.mock{border:1px dashed var(--field-border);border-radius:20px;padding:18px;display:grid;gap:12px;align-content:start;background:var(--surface)}
+.mock h3{font-size:16px}
+.mock .cap{font-size:14px;color:var(--sl-muted)}
+.crow{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--sl-line);border-radius:14px;padding:10px 14px;font-size:14.5px;color:var(--sl-heading)}
+.crow small{display:block;font-size:12.5px;color:var(--sl-muted)}
+.sc{flex:none;font:700 13px var(--font-display);border-radius:9999px;padding:3px 10px;background:var(--blue-100);color:var(--blue-600)}
+.sc.wait{background:var(--slate-100);color:var(--sl-muted);font-family:var(--font-body);font-weight:600}
+.toast{display:flex;gap:12px;align-items:start;background:var(--navy-900);color:var(--surface);border-radius:16px;padding:14px 16px;font-size:14.5px;box-shadow:var(--sh-md)}
+html[data-theme="dark"] .toast{background:#1b2640;color:#f1f5f9;border:1px solid var(--slate-200)}
+.toast b{display:block;font-family:var(--font-display)}
+.ann{font-size:13.5px;color:var(--sl-muted);border-left:3px solid var(--brand);padding-left:12px}
+
+/* State switching */
+body[data-state="results"] [data-only]:not([data-only~="results"]),
+body[data-state="new"] [data-only]:not([data-only~="new"]),
+body[data-state="few"] [data-only]:not([data-only~="few"]),
+body[data-state="off"] [data-only]:not([data-only~="off"]){display:none}
+
+@media (max-width:980px){
+  .hero,.else,.steps{grid-template-columns:1fr}
+  .area summary{grid-template-columns:1fr auto}
+  .area summary .bar{grid-column:1/-1;order:3}
+  .area .more{margin-left:0;grid-template-columns:1fr}
+  .mini{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .app{grid-template-columns:1fr}
+  .rail{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--sl-line);padding:8px}
+  .rail a{min-width:72px}
+  .score-top{flex-direction:column;align-items:start}
+  .chat{grid-template-columns:1fr}
+  .pill-score{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}.chat:hover{transform:none}}
+</style>
+</head>
+<body data-state="results">
+
+<div class="draft-bar">
+  <span class="tag">Draft</span><b>My prompt scores, proposed layout</b>
+  <div class="seg" role="group" aria-label="Preview state">
+    <button type="button" data-set="results" aria-pressed="true">With results</button>
+    <button type="button" data-set="few" aria-pressed="false">Almost there (3 of 5 chats)</button>
+    <button type="button" data-set="new" aria-pressed="false">New employee, no score yet</button>
+    <button type="button" data-set="off" aria-pressed="false">Analysis switched off</button>
+  </div>
+  <button type="button" class="theme" id="theme" aria-label="Toggle dark mode">◐</button>
+</div>
+
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg>Chat</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Attendance</a>
+    <a href="#" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Scores<span class="dot" data-only="results few" aria-label="3 new scores">3</span></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Plugins</a>
+  </nav>
+
+  <main class="main">
+    <div class="stack">
+
+      <header class="head">
+        <div>
+          <span class="eyebrow">My prompt scores</span>
+          <h1>How your prompts are working</h1>
+          <p>Scores from 1 to 5 for how you write to the AI. They describe your prompting only, not your work or performance. Only you can see the tips and conversation scores on this page.</p>
+        </div>
+        <span class="period" data-only="results few">Last 90 days</span>
+      </header>
+
+      <!-- STATE: switched off -->
+      <section class="card" data-only="off">
+        <h2>Scoring isn't switched on yet</h2>
+        <p class="sub">Your administrator hasn't turned on prompt scoring, so nothing is scored and nothing is stored about how you prompt.</p>
+        <p>When it's on, you'll see your score, what each area means, and a short tip after your chats. You'll get a notice when your first score is ready.</p>
+        <div style="margin-top:18px"><a class="btn outline" href="#">Back to chat</a></div>
+      </section>
+
+      <!-- STATE: new employee -->
+      <section class="card" data-only="new">
+        <h2>Your first score is on its way</h2>
+        <p class="sub">You don't have a scored chat yet. Here is how it works.</p>
+        <div class="steps">
+          <div class="step"><span class="n">1</span><b>Chat as you normally do</b><p class="note">Use the AI for your real work. Nothing to set up.</p></div>
+          <div class="step"><span class="n">2</span><b>Give it about 15 minutes</b><p class="note">A chat is scored after it has been quiet for a while, so you can keep going.</p></div>
+          <div class="step"><span class="n">3</span><b>See your score and a tip</b><p class="note">We'll send a notice, and the result appears here.</p></div>
+        </div>
+        <a class="btn primary" href="#">Start a chat</a>
+      </section>
+      <section class="card" data-only="new">
+        <h2>What you'll see here</h2>
+        <p class="sub">Five areas, each scored from 1 to 5.</p>
+        <ul class="preview-areas">
+          <li><b>Clarity</b><span>Is it clear what you want?</span></li>
+          <li><b>Context</b><span>Did you say the situation, who it's for and why?</span></li>
+          <li><b>Specifics</b><span>Did you give the details: format, length, tone, limits?</span></li>
+          <li><b>Refinement</b><span>Did you follow up to improve the answer?</span></li>
+          <li><b>Verification</b><span>Did you check facts, figures or sources?</span></li>
+        </ul>
+      </section>
+
+      <!-- Banner: new since last visit -->
+      <div class="banner" data-only="results few">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--blue-600)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+        <span><b data-only="results">3 chats were scored since your last visit.</b><b data-only="few">3 chats scored so far.</b> <span class="note" data-only="results">Newest first below.</span><span class="note" data-only="few">Two more unlock your personal notes.</span></span>
+        <span class="spacer"></span>
+        <a class="link" href="#recent">See them</a>
+      </div>
+
+      <!-- HERO -->
+      <section class="hero" data-only="results few">
+        <div class="card score-card">
+          <div class="score-top">
+            <div class="ring" id="ring"><div><strong class="num">3.4</strong><small>out of 5</small></div></div>
+            <div>
+              <p class="level">Developing</p>
+              <span class="chip up" data-only="results">▲ 0.4 since the 90 days before</span>
+              <span class="chip flat" data-only="few">Not enough earlier chats to compare</span>
+            </div>
+          </div>
+          <div class="scale" aria-label="Where you are on the 1 to 5 scale">
+            <span class="done">1<br>Starting</span><span class="done">2<br>Basic</span><span class="here">3<br>Developing</span><span>4<br>Strong</span><span>5<br>Excellent</span>
+          </div>
+          <p class="note">Based on <b class="num" data-only="results">36</b><b class="num" data-only="few">3</b> scored chats. Move up a level by working on your focus area first.</p>
+        </div>
+
+        <div class="tips">
+          <div class="tip first">
+            <span class="lab">Do this first · Verification</span>
+            <p class="t">After the AI answers, ask it to name its sources or double-check one figure before you use it.</p>
+            <div class="row"><a class="btn primary" href="#">Try it in a new chat</a><span class="from">From <a class="link" href="#">Q3 client follow-up email</a> · Nov 28</span></div>
+          </div>
+          <div class="tip" data-only="results">
+            <span class="lab">Next · Context</span>
+            <p class="t">Say who the message is for and why you're writing it.</p>
+            <span class="from"><a class="link" href="#">Meeting notes summary</a> · Nov 25</span>
+          </div>
+          <div class="tip" data-only="results">
+            <span class="lab">Then · Specifics</span>
+            <p class="t">Give the format and length you want, for example "five bullet points, under 100 words".</p>
+            <span class="from"><a class="link" href="#">Spreadsheet formula help</a> · Nov 27</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Progress to notes (few) -->
+      <section class="card" data-only="few">
+        <h2>2 more scored chats unlock your personal notes</h2>
+        <p class="sub">Notes and trends need at least 5 scored chats, so one unusual chat can't decide your advice.</p>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3"><span style="width:60%"></span></div>
+        <p class="note"><b class="num">3 of 5</b> scored chats. A fourth chat from last Friday is waiting; it is scored about 15 minutes after the chat goes quiet.</p>
+      </section>
+
+      <!-- Areas -->
+      <section class="card" data-only="results few">
+        <h2>Your score by area</h2>
+        <p class="sub">Tap an area to see what your level means and what the next one looks like.</p>
+        <div class="areas" id="areas"></div>
+      </section>
+
+      <!-- Trend -->
+      <section class="card" data-only="results">
+        <h2>Your score over time</h2>
+        <p class="sub">Weekly average. A gap means no scored chat that week.</p>
+        <div class="chart-grid"><svg class="trend" id="trend" viewBox="0 0 720 240" role="img" aria-label="Weekly average score over the last 90 days, rising from about 3.0 to 3.5"></svg></div>
+      </section>
+
+      <!-- Recent chats -->
+      <section class="card" id="recent" data-only="results">
+        <h2>Your recent chats</h2>
+        <p class="sub">Each chat with its score, what you were doing, and one tip.</p>
+        <div class="chats" id="chats"></div>
+        <p class="note" style="margin-top:14px">"n/a" under Refinement means the chat had a single message from you, so there was nothing to follow up on.</p>
+      </section>
+
+      <!-- How scoring works -->
+      <section class="card" data-only="results few">
+        <details class="how">
+          <summary>How scoring works <span class="note" style="font-weight:500;font-family:var(--font-body)">Show</span></summary>
+          <div class="body">
+            <p>An AI reads each finished chat and rates the five areas from 1 to 5 against a written guide. Your overall score is the average of those ratings, worked out by Thryve, not by the AI. Nobody is ranked, and this isn't a measure of how well you do your job.</p>
+            <div class="stats" data-only="results">
+              <span><b class="num">36</b>scored</span><span><b class="num">4</b>waiting to be scored</span><span><b class="num">1</b>changed after scoring</span><span><b class="num">1</b>couldn't be scored</span>
+            </div>
+            <p class="note" data-only="results">42 chats in the last 90 days. "Waiting" chats are scored about 15 minutes after they go quiet, or will be tried again. "Changed after scoring" means you added messages, so they'll be scored again.</p>
+          </div>
+        </details>
+      </section>
+
+      <!-- Where else (draft annotations) -->
+      <section class="card">
+        <span class="eyebrow">Draft notes</span>
+        <h2 style="margin-top:6px">Where scores would also show up</h2>
+        <p class="sub">So employees don't have to remember to open this page.</p>
+        <div class="else">
+          <div class="mock">
+            <h3>1 · Notice when a score is ready</h3>
+            <div class="toast"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span><b>Your chat was scored: 3.8</b>Tip: name the audience next time. Tap to read it.</span></div>
+            <p class="ann">Uses the existing notification bell. The Scores icon in the left rail also gets a small count of unseen scores.</p>
+          </div>
+          <div class="mock">
+            <h3>2 · Score on each chat in the chat list</h3>
+            <div class="crow"><span>Q3 client follow-up email<small>Today</small></span><span class="sc num">3.8</span></div>
+            <div class="crow"><span>Meeting notes summary<small>Nov 25</small></span><span class="sc num">2.6</span></div>
+            <div class="crow"><span>New budget questions<small>Just now</small></span><span class="sc wait">Scoring soon</span></div>
+            <p class="ann">Tapping a score opens the tip for that chat. A chat that isn't scored yet says so, instead of showing nothing.</p>
+          </div>
+          <div class="mock">
+            <h3>3 · A clear way back after the first chat</h3>
+            <div class="toast" style="background:var(--blue-50);color:var(--sl-heading);border:1px solid var(--blue-200)"><span><b>Your first score will appear in about 15 minutes.</b>We'll let you know here when it's ready.</span></div>
+            <p class="ann">Shown once under the chat box for an employee with no scored chat yet.</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* Demo data only. Real values come from /api/analysis/mine. */
+const AREAS=[
+  {k:'Clarity',v:4.2,d:0.3,now:'Goal is clear, with only a minor ambiguity.',next:'Goal is unmistakable: only one way to read it.'},
+  {k:'Context',v:3.0,d:0.2,now:'Some background: the situation, or the audience, or the reason.',next:'Most background given. Only the audience or the purpose is missing.'},
+  {k:'Specifics',v:3.6,d:0.5,now:'Some concrete details, but key ones are missing.',next:'Most needed details given: format, length, tone, limits.'},
+  {k:'Refinement',v:3.8,d:0.6,now:'One useful correction or request for a change.',next:'Several targeted follow-ups that improve the result.'},
+  {k:'Verification',v:2.4,d:-0.05,now:'Vague doubt ("are you sure?") without a specific check.',next:'Asks about part of the answer, or asks for one source.'}
+];
+const WORD=['','Starting','Basic','Developing','Strong','Excellent'];
+const caret='<svg class="caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function bars(v){let o='';for(let i=1;i<=5;i++){const w=Math.max(0,Math.min(1,v-(i-1)))*100;o+='<i><b style="width:'+w+'%"></b></i>'}return '<div class="bar" aria-hidden="true">'+o+'</div>'}
+function deltaChip(d){if(Math.abs(d)<0.15)return '<span class="chip flat">No change</span>';return '<span class="chip up">'+(d>0?'▲ ':'▼ ')+Math.abs(d).toFixed(1)+'</span>'}
+const lowest=AREAS.reduce((a,b)=>b.v<a.v?b:a);
+document.getElementById('areas').innerHTML=AREAS.map(a=>{
+  const lvl=Math.floor(a.v);
+  return '<details class="area'+(a===lowest?' weak':'')+'"><summary><span class="nm">'+a.k+'</span>'+bars(a.v)+
+  '<span class="val">'+deltaChip(a.d)+'<strong class="num">'+a.v.toFixed(1)+'</strong><span class="word">'+WORD[lvl]+'</span>'+caret+'</span></summary>'+
+  '<div class="more"><div class="lv"><b>Where you are · level '+lvl+'</b><span>'+a.now+'</span></div><div class="lv next"><b>Next · level '+(lvl+1)+'</b><span>'+a.next+'</span></div></div></details>'}).join('');
+
+const CHATS=[
+ {t:'Q3 client follow-up email',d:'Nov 28',task:'Drafting a customer email',topics:['Writing'],s:[4,4,4,3,3],tip:'Name who the email is for and what you want them to do next.',del:false},
+ {t:'Spreadsheet formula help',d:'Nov 27',task:'Fixing a spreadsheet formula',topics:['Data & spreadsheets'],s:[4,2,3,null,3],tip:'Paste an example row so the AI can match your real data.',del:false},
+ {t:'Meeting notes summary',d:'Nov 25',task:'Summarizing meeting notes',topics:['Summaries','Writing'],s:[3,2,3,3,2],tip:'Say how long the summary should be and who will read it.',del:false},
+ {t:'Old pricing draft',d:'Nov 22',task:'Writing a pricing proposal',topics:['Writing'],s:[4,3,4,3,3],tip:'Ask the AI to double-check any figure before you send it.',del:true},
+ {t:'Onboarding checklist',d:'Nov 20',task:'Building a checklist',topics:['Planning'],s:[5,4,4,4,4],tip:'Strong prompt. Next time, ask for sources on any policy it mentions.',del:false}
+];
+const NAMES=['Clarity','Context','Specifics','Refinement','Verification'];
+document.getElementById('chats').innerHTML=CHATS.map(c=>{
+  const ok=c.s.filter(x=>x!==null),avg=ok.reduce((a,b)=>a+b,0)/ok.length;
+  const title=c.del?c.t:'<a class="link" href="#">'+c.t+'</a>';
+  const mini=c.s.map((v,i)=>'<div><span>'+NAMES[i]+'<b class="num">'+(v===null?'n/a':v)+'</b></span>'+bars(v===null?0:v)+'</div>').join('');
+  return '<article class="chat"><div><h3 style="font-size:17px">'+title+'</h3><div class="meta"><span>'+c.d+'</span><span>·</span><span>'+c.task+'</span>'+c.topics.map(t=>'<span class="tag-sm">'+t+'</span>').join('')+(c.del?'<span class="deleted-note">Chat deleted. Your score is kept.</span>':'')+'</div></div>'+
+  '<div class="pill-score num">'+avg.toFixed(1)+'<small>of 5</small></div><div class="mini">'+mini+'</div><p class="tipline"><b>Tip:</b> '+c.tip+'</p></article>'}).join('');
+
+/* Weekly trend with a gap (no scored chat that week) */
+(function(){
+  const pts=[3.0,3.1,null,3.0,3.2,3.3,3.2,null,3.4,3.3,3.5,3.4,3.5];
+  const W=720,H=240,L=36,R=12,T=14,B=34;
+  const x=i=>L+i*(W-L-R)/(pts.length-1),y=v=>T+(5-v)/4*(H-T-B);
+  let g='';[1,2,3,4,5].forEach(n=>{g+='<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(n)+'" y2="'+y(n)+'"/><text x="'+(L-10)+'" y="'+(y(n)+4)+'" text-anchor="end">'+n+'</text>'});
+  let d='',pen=false,dots='';
+  pts.forEach((v,i)=>{if(v===null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)+' ';pen=true;dots+='<circle class="pt" cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="4"/>'});
+  const labs=['Sep 1','Oct 1','Nov 1','Nov 28'];[0,4,8,12].forEach((i,k)=>{g+='<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle">'+labs[k]+'</text>'});
+  document.getElementById('trend').innerHTML=g+'<path class="line" d="'+d+'"/>'+dots;
+})();
+
+/* State switcher and theme toggle (draft only) */
+document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{
+  document.body.dataset.state=b.dataset.set;
+  document.querySelectorAll('[data-set]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.getElementById('ring').style.setProperty('--p',b.dataset.set==='few'?60:68);
+  window.scrollTo({top:0,behavior:'smooth'});
+}));
+document.getElementById('theme').addEventListener('click',()=>{
+  const n=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  document.documentElement.dataset.theme=n;try{localStorage.setItem('sl-theme',n)}catch(e){}
+});
+</script>
+</body>
+</html>

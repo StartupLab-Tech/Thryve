@@ -11,6 +11,7 @@ use App\Http\Controllers\AttendanceAdminController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrandingController;
+use App\Http\Controllers\BugReportController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ImpersonationController;
@@ -216,7 +217,11 @@ Route::middleware(['web', 'installed'])->group(function () {
                 Route::get('/system/backups/{id}/verify', [UpdateController::class, 'verifyBackup']);
             });
 
-            // Feature routes are added here by their owning phase.
+            Route::get('/bug-reports', [BugReportController::class, 'index']);
+            Route::get('/bug-reports/{id}', [BugReportController::class, 'show'])->whereNumber('id');
+            Route::post('/bug-reports', [BugReportController::class, 'store'])->middleware(['not-viewing-as', 'throttle:20,1']);
+            Route::patch('/bug-reports/{id}/status', [BugReportController::class, 'updateStatus'])->whereNumber('id')->middleware(['role:super_admin', 'not-viewing-as']);
+            Route::get('/bug-reports/{id}/attachments/{attachment}', [BugReportController::class, 'download'])->whereNumber(['id', 'attachment']);
 
         }); // policy
     });

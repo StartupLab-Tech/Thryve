@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thryve · My prompt scores (draft v3)</title>
+<script>try{var t=localStorage.getItem('sl-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens from StartupLab_Brand_Design_System.html */
+:root{
+  --blue-600:#315eef;--blue-500:#5b82f5;--blue-200:#dbeafe;--blue-100:#eef2ff;--blue-50:#eff6ff;
+  --navy-900:#0f172a;--slate-700:#37404c;--slate-500:#64748b;--slate-200:#e2e8f0;--slate-100:#f1f5f9;--slate-50:#f8fafc;
+  --brand:#315eef;--brand-hover:#2447cc;--surface:#fff;--field-border:#cbd5e1;
+  --green-700:#15803d;--green-50:#ecfdf3;--green-200:#bbf0cf;--amber-700:#b45309;--amber-50:#fffbeb;--amber-200:#fde1a8;
+  --sl-text:var(--slate-700);--sl-heading:var(--navy-900);--sl-muted:var(--slate-500);--sl-line:var(--slate-200);
+  --sl-accent-shadow:rgba(49,94,239,.28);
+  --font-display:'DM Sans','Inter',system-ui,sans-serif;--font-body:'Inter',system-ui,-apple-system,sans-serif;
+  --sh-sm:0 2px 8px rgba(15,23,42,.05);--sh-blue:0 8px 18px var(--sl-accent-shadow);--ease:cubic-bezier(.22,1,.36,1);
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --blue-600:#7f9cff;--blue-500:#5b82f5;--blue-200:#2b3a73;--blue-100:#1b2652;--blue-50:#141d3d;
+  --navy-900:#f1f5f9;--slate-700:#cbd5e1;--slate-500:#94a3b8;--slate-200:#26334d;--slate-100:#1a2438;--slate-50:#0b1220;
+  --surface:#111a2e;--field-border:#3a4863;--green-700:#4ade80;--green-50:#0f2a1c;--green-200:#1f5a37;--amber-700:#fbbf24;--amber-50:#2b2110;--amber-200:#5a4210;
+  --sh-sm:0 2px 8px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--slate-50);color:var(--sl-text);font:400 16px/1.6 var(--font-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;color:var(--sl-heading);font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+p{margin:0}button{font:inherit;cursor:pointer}.num{font-variant-numeric:tabular-nums}
+.note{font-size:14.5px;color:var(--sl-muted)}
+
+/* Draft toolbar (not part of the page) */
+.draft-bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--sl-line);padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.draft-bar b{font:800 14px var(--font-display);color:var(--sl-heading)}
+.tag{font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--blue-600);background:var(--blue-100);border-radius:9999px;padding:4px 10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid var(--sl-line);background:var(--surface);color:var(--sl-heading);border-radius:9999px;padding:6px 14px;font-size:14px;font-weight:500}
+.seg button:hover{border-color:var(--brand);color:var(--blue-600)}
+.seg button[aria-pressed=true]{background:var(--blue-100);border-color:var(--brand);color:var(--blue-600);font-weight:600}
+.theme{margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--sl-line);background:var(--surface);color:var(--sl-heading);font-size:17px}
+
+/* Shell */
+.app{display:grid;grid-template-columns:88px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.app>*{min-width:0}
+.rail{background:var(--surface);border-right:1px solid var(--sl-line);padding:16px 10px;display:flex;flex-direction:column;gap:6px}
+.rail a{display:grid;justify-items:center;gap:2px;padding:10px 4px;border-radius:12px;color:var(--sl-muted);font-size:12.5px;font-weight:600;text-decoration:none;position:relative}
+.rail a svg{width:22px;height:22px}.rail a.on{background:var(--blue-100);color:var(--blue-600)}
+.rail .dot{position:absolute;top:8px;right:20px;min-width:18px;height:18px;border-radius:9999px;background:var(--brand);color:#fff;font:700 11px/18px var(--font-body);text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--surface)}
+.main{padding:32px 20px 72px;display:flex;justify-content:center}
+.col{width:100%;max-width:720px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+
+/* Header */
+.eyebrow{font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--blue-600)}
+.head h1{font-size:clamp(30px,5vw,40px);margin:6px 0 8px}
+.head p{color:var(--sl-muted)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:9999px;border:1.5px solid transparent;font-weight:600;font-size:16px;text-decoration:none;transition:background 200ms var(--ease),border-color 200ms var(--ease)}
+.btn.primary{background:var(--brand);color:#fff;box-shadow:var(--sh-blue)}.btn.primary:hover{background:var(--brand-hover)}
+.btn.outline{background:var(--surface);border-color:var(--field-border);color:var(--sl-heading)}.btn.outline:hover{border-color:var(--brand);color:var(--blue-600)}
+a.link{color:var(--blue-600);font-weight:600;text-decoration:none}a.link:hover{text-decoration:underline}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--sl-line);border-radius:24px;box-shadow:var(--sh-sm);padding:28px}
+.card h2{font-size:22px;margin-bottom:6px}
+.sub{color:var(--sl-muted);margin-bottom:18px}
+.slim{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--blue-50);border:1px solid var(--blue-200);border-radius:9999px;padding:10px 20px;color:var(--sl-heading);font-size:15px}
+
+.chip{display:inline-flex;align-items:center;border-radius:9999px;padding:3px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.strong{background:var(--green-50);color:var(--green-700);border:1px solid var(--green-200)}
+.chip.mid{background:var(--blue-100);color:var(--blue-600)}
+.chip.weak{background:var(--amber-50);color:var(--amber-700);border:1px solid var(--amber-200)}
+
+/* 1. Score */
+.score{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.big{font:800 72px/1 var(--font-display);color:var(--sl-heading);letter-spacing:-.04em}
+.big small{font:500 20px var(--font-body);color:var(--sl-muted);letter-spacing:0;margin-left:6px}
+.score .txt{display:grid;gap:8px;min-width:0}
+.score .txt p{font-size:17px;color:var(--sl-heading)}
+
+/* 2. Focus */
+.focus{border-color:var(--blue-200);background:var(--blue-50)}
+.focus .eyebrow{display:block;margin-bottom:6px}
+.focus h2{font-size:30px;margin-bottom:8px}
+.do{font:700 20px/1.4 var(--font-display);color:var(--sl-heading);letter-spacing:-.01em;margin:14px 0 18px}
+.bar{height:12px;border-radius:9999px;background:var(--slate-200);overflow:hidden;margin:8px 0 6px}
+.bar span{display:block;height:100%;background:var(--brand);border-radius:9999px;transition:width 700ms var(--ease)}
+.focus .actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px}
+
+/* 3. Areas */
+.areas{display:grid}
+.area{display:grid;grid-template-columns:minmax(0,1fr) 140px 46px;gap:2px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--sl-line)}
+.area:last-child{border-bottom:0}
+.area b{font:700 17px var(--font-display);color:var(--sl-heading)}
+.area span.q{grid-column:1;font-size:14.5px;color:var(--sl-muted)}
+.pips{display:flex;gap:3px;grid-column:2;grid-row:1/3}.pips i{flex:1;height:10px;border-radius:9999px;background:var(--slate-200);display:block}.pips i.on{background:var(--brand)}
+.area .n{grid-column:3;grid-row:1/3;font:800 20px var(--font-display);color:var(--sl-heading);text-align:right}
+.area.f .pips i.on{background:#e8a33d}
+.area .tagf{margin-left:8px;font:700 11px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--amber-700);background:var(--amber-50);border:1px solid var(--amber-200);border-radius:9999px;padding:2px 8px;vertical-align:2px}
+
+/* 4. Chats */
+.chats{display:grid;gap:10px}
+details.chat{border:1.5px solid var(--sl-line);border-radius:18px;background:var(--surface);transition:border-color 200ms var(--ease)}
+details.chat:hover,details.chat[open]{border-color:var(--blue-500)}
+details.chat summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:14px 18px}
+details.chat summary::-webkit-details-marker{display:none}
+.chat .t{font:700 16px var(--font-display);color:var(--sl-heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat .d{font-size:14px;color:var(--sl-muted)}
+.chat .sc{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:10px}
+.chat .sc strong{font:800 20px var(--font-display);color:var(--sl-heading)}
+.chat .sc svg{width:18px;height:18px;color:var(--sl-muted);transition:transform 200ms var(--ease)}
+details.chat[open] .sc svg{transform:rotate(180deg)}
+.open{padding:2px 18px 18px;display:grid;gap:12px}
+.msg{border-left:3px solid var(--brand);background:var(--slate-50);border-radius:0 12px 12px 0;padding:10px 14px;color:var(--sl-heading)}
+.msg small,.fix small,.tipb small{display:block;font:700 12px var(--font-display);letter-spacing:.07em;text-transform:uppercase;color:var(--sl-muted);margin-bottom:2px}
+.msg.gone{border-left-color:var(--field-border);color:var(--sl-muted);font-style:italic}
+.fix{background:var(--amber-50);border:1px solid var(--amber-200);border-radius:14px;padding:12px 16px;color:var(--sl-heading)}
+.fix small{color:var(--amber-700)}
+.fix p+p{margin-top:4px}
+.tipb{background:var(--blue-50);border:1px solid var(--blue-200);border-radius:14px;padding:12px 16px;color:var(--sl-heading)}
+.tipb small{color:var(--blue-600)}
+.more{justify-self:start;margin-top:4px}
+
+/* Steps / empty */
+.steps{display:grid;gap:14px;margin:6px 0 22px;padding:0;list-style:none;counter-reset:s}
+.steps li{display:flex;gap:14px;align-items:start;color:var(--sl-heading);font-size:17px}
+.steps li::before{counter-increment:s;content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--blue-100);color:var(--blue-600);display:grid;place-items:center;font:800 15px var(--font-display)}
+.steps li span{display:block;color:var(--sl-muted);font-size:14.5px}
+
+/* Dev notes */
+details.dev{border:1px dashed var(--field-border);border-radius:16px;padding:14px 18px;background:var(--surface);font-size:14.5px}
+details.dev summary{cursor:pointer;font:700 14px var(--font-display);color:var(--sl-muted)}
+details.dev ul{margin:12px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--sl-text)}
+
+/* State switching */
+body[data-state="results"] [data-only]:not([data-only~="results"]),
+body[data-state="few"] [data-only]:not([data-only~="few"]),
+body[data-state="new"] [data-only]:not([data-only~="new"]),
+body[data-state="off"] [data-only]:not([data-only~="off"]){display:none}
+
+@media (max-width:640px){
+  .app{grid-template-columns:1fr}
+  .rail{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--sl-line);padding:8px}.rail a{min-width:72px}
+  .card{padding:22px 18px}
+  .big{font-size:60px}
+  .area{grid-template-columns:minmax(0,1fr) 46px}
+  .pips{grid-column:1;grid-row:3}.area .n{grid-column:2;grid-row:1/3}
+  .slim{border-radius:20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body data-state="results">
+
+<div class="draft-bar">
+  <span class="tag">Draft v3</span><b>Simple version</b>
+  <div class="seg" role="group" aria-label="Preview state">
+    <button type="button" data-set="results" aria-pressed="true">With results</button>
+    <button type="button" data-set="few" aria-pressed="false">Only 3 chats</button>
+    <button type="button" data-set="new" aria-pressed="false">New employee</button>
+    <button type="button" data-set="off" aria-pressed="false">Switched off</button>
+  </div>
+  <button type="button" class="theme" id="theme" aria-label="Toggle dark mode">◐</button>
+</div>
+
+<div class="app">
+  <nav class="rail" aria-label="Main">
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg>Chat</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Attendance</a>
+    <a href="#" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Scores<span class="dot" data-only="results few">3</span></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Plugins</a>
+  </nav>
+
+  <main class="main"><div class="col">
+
+    <header class="head">
+      <span class="eyebrow">My prompt scores</span>
+      <h1>How well your prompts work</h1>
+      <p>Scored from 1 to 5 by how clearly you ask the AI. Only you can see this. It says nothing about your job performance.</p>
+    </header>
+
+    <!-- OFF -->
+    <section class="card" data-only="off">
+      <h2>Scoring isn't on yet</h2>
+      <p class="sub">Your administrator hasn't turned it on, so your chats aren't being scored.</p>
+      <a class="btn outline" href="#">Back to chat</a>
+    </section>
+
+    <!-- NEW -->
+    <section class="card" data-only="new">
+      <h2>Your first score is coming</h2>
+      <p class="sub">You don't have a scored chat yet. Here is how it works.</p>
+      <ol class="steps">
+        <li><div>Chat as you normally do<span>Use the AI for your real work.</span></div></li>
+        <li><div>Wait about 15 minutes after you finish<span>A chat is scored once it goes quiet.</span></div></li>
+        <li><div>Come back here<span>You'll see your score, what to improve, and a tip.</span></div></li>
+      </ol>
+      <a class="btn primary" href="#">Start a chat</a>
+    </section>
+
+    <!-- New scores line -->
+    <div class="slim" data-only="results few">
+      <span><b>3 new chats were scored.</b></span><a class="link" href="#chats">See them</a>
+    </div>
+
+    <!-- 1. SCORE -->
+    <section class="card" data-only="results few" id="score"></section>
+
+    <!-- FEW: progress -->
+    <section class="card" data-only="few">
+      <h2>2 more chats and we'll show what to work on</h2>
+      <p class="sub">We wait for 5 scored chats so one odd chat can't mislead you.</p>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="3"><span style="width:60%"></span></div>
+      <p class="note"><b class="num">3 of 5</b> chats scored</p>
+    </section>
+
+    <!-- 2. FOCUS -->
+    <section class="card focus" data-only="results" id="focus"></section>
+
+    <!-- 3. AREAS -->
+    <section class="card" data-only="results few">
+      <h2>Your five areas</h2>
+      <p class="sub">Each one scored from 1 to 5.</p>
+      <div class="areas" id="areas"></div>
+    </section>
+
+    <!-- 4. CHATS -->
+    <section class="card" data-only="results few" id="chats">
+      <h2>Your chats</h2>
+      <p class="sub">Tap a chat to see what to improve.</p>
+      <div class="chats" id="chatlist"></div>
+      <button type="button" class="btn outline more" id="more">Show all 12 chats</button>
+    </section>
+
+    <details class="dev" data-only="results few">
+      <summary>Draft note: where the data comes from</summary>
+      <ul>
+        <li>Scores, the tip, the task and the topics are the results already stored for each chat. Nothing new comes from the AI.</li>
+        <li>The score, the change, the focus area and "last 5 chats" are worked out by the app from those stored scores.</li>
+        <li>"Your message" is the employee's own first message, read from their chat (about 300 characters, never for deleted chats).</li>
+        <li>"What to improve" and "Do this" are fixed sentences written once per area. The AI gives no reason per score, so the page doesn't claim one.</li>
+      </ul>
+    </details>
+
+  </div></main>
+</div>
+
+<script>
+const NAMES=['Clarity','Context','Specifics','Refinement','Verification'];
+const ASK=['Is it clear what you want?','Did you say who it is for and why?','Did you give details like format and length?','Did you follow up to improve the answer?','Did you check the facts?'];
+const MISS=['It wasn\'t fully clear what you wanted.','The AI didn\'t know who it was for or why.','Details like format, length or tone were missing.','You didn\'t follow up to improve the answer.','The answer wasn\'t checked before you used it.'];
+const DO=['Start with one sentence that says exactly what you want.','Say who it is for and why you need it.','Say the format and length, like "a short email, under 100 words".','Reply to the first answer and ask for one change.','Ask where it got its facts, then check one yourself.'];
+const ALL=[
+ {t:'Q3 client follow-up email',d:'Nov 28',s:[4,3,4,3,2],msg:'Write a follow-up email to Mr. Reyes about our Q3 report. Keep it friendly.',tip:'Ask the AI to double-check any figure before you send it.'},
+ {t:'Spreadsheet formula help',d:'Nov 27',s:[4,2,2,null,3],msg:'my vlookup shows #N/A how do i fix',tip:'Paste an example row so the AI can match your real data.'},
+ {t:'Meeting notes summary',d:'Nov 25',s:[3,2,2,3,2],msg:'summarize these notes',tip:'Say how long the summary should be and who will read it.'},
+ {t:'Old pricing draft',d:'Nov 22',s:[4,3,4,3,3],msg:null,tip:'Ask the AI to double-check any figure before you send it.',del:true},
+ {t:'Onboarding checklist',d:'Nov 20',s:[5,4,4,4,4],msg:'Build an onboarding checklist for a new sales hire in week one. It is for their manager to track. Use a table with owner and due date.',tip:'Strong prompt. Ask for sources on any policy it mentions.'},
+ {t:'Competitor research',d:'Nov 14',s:[3,3,2,2,1],msg:'who are our main competitors in the Philippines',tip:'Ask where each claim comes from before you rely on it.'},
+ {t:'Weekly report draft',d:'Nov 10',s:[4,3,3,3,2],msg:'Draft my weekly report from these bullet points, short and formal.',tip:'Check the numbers against your own data before sending.'},
+ {t:'Excel pivot table',d:'Nov 6',s:[3,2,2,null,2],msg:'how to make pivot table for sales',tip:'Tell the AI which columns you have and what you want to total.'},
+ {t:'Email to vendor',d:'Oct 30',s:[4,4,4,4,3],msg:'Write a polite email to our packaging vendor asking for a revised quote for 5,000 units by Friday. Under 120 words.',tip:'Great detail. Ask it to flag any assumption it made.'},
+ {t:'Policy question',d:'Oct 21',s:[3,2,2,2,1],msg:'what is the leave policy',tip:'Say which company and country, and ask for the source.'},
+ {t:'Slide outline',d:'Oct 12',s:[4,3,3,3,2],msg:'Outline 8 slides for our product launch for the sales team.',tip:'Name the goal of the talk so the outline fits it.'},
+ {t:'Meeting agenda',d:'Oct 2',s:[4,3,3,null,2],msg:'Make an agenda for a one hour team meeting about Q4 targets.',tip:'Ask it to check the agenda fits in the hour.'}
+];
+const PREV=[3.6,2.9,2.2,2.2,2.4];
+
+const ok=a=>a.filter(x=>x!==null),mean=a=>a.reduce((x,y)=>x+y,0)/a.length,f1=v=>v.toFixed(1);
+const avgOf=c=>mean(ok(c.s));
+const band=v=>v>=3.5?['strong','Strong']:v>=2.5?['mid','Getting there']:['weak','Needs work'];
+const pips=v=>'<div class="pips" aria-hidden="true">'+[1,2,3,4,5].map(k=>'<i class="'+(k<=Math.round(v)?'on':'')+'"></i>').join('')+'</div>';
+const caret='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+let LIST=ALL,ALLSHOWN=false;
+
+function stats(list){return NAMES.map((n,i)=>{const v=ok(list.map(c=>c.s[i]));return {i,n,avg:mean(v),low:v.filter(x=>x<=2).length,cnt:v.length}})}
+
+function renderScore(){
+  const overall=mean(LIST.map(avgOf)),[bc,bl]=band(overall),first=LIST===ALL;
+  let line;
+  if(first){const d=overall-mean(PREV);line=Math.abs(d)<0.1?'About the same as the 90 days before.':(d>0?'Up ':'Down ')+f1(Math.abs(d))+' from the 90 days before.'}
+  else line='We\'ll compare you with earlier chats once there are enough.';
+  document.getElementById('score').innerHTML='<div class="score"><div class="big num">'+f1(overall)+'<small>out of 5</small></div><div class="txt"><span><span class="chip '+bc+'">'+bl+'</span></span><p>'+line+'</p><p class="note">Based on your last '+LIST.length+' scored chats.</p></div></div>';
+}
+function renderFocus(){
+  const st=stats(ALL),f=st.reduce((x,y)=>y.avg<x.avg?y:x),last5=ok(ALL.map(c=>c.s[f.i])).slice(0,5),cur=mean(last5),goal=Math.floor(f.avg)+1;
+  document.getElementById('focus').innerHTML='<span class="eyebrow">Work on this first</span><h2>'+f.n+'</h2>'+
+   '<p>You scored low here in <b class="num">'+f.low+' of your '+f.cnt+'</b> chats.</p>'+
+   '<p class="do">'+DO[f.i]+'</p>'+
+   '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+goal+'" aria-valuenow="'+f1(cur)+'"><span style="width:'+Math.min(100,cur/goal*100)+'%"></span></div>'+
+   '<p class="note num">Your last 5 chats average '+f1(cur)+'. Goal: '+goal+'.0.</p>'+
+   '<div class="actions"><a class="btn primary" href="#">Try it in a new chat</a></div>';
+}
+function renderAreas(){
+  const st=stats(LIST),f=LIST===ALL?st.reduce((x,y)=>y.avg<x.avg?y:x):null;
+  document.getElementById('areas').innerHTML=st.map(a=>'<div class="area'+(f&&a===f?' f':'')+'"><b>'+a.n+(f&&a===f?'<span class="tagf">Focus</span>':'')+'</b><span class="q">'+ASK[a.i]+'</span>'+pips(a.avg)+'<span class="n num">'+f1(a.avg)+'</span></div>').join('');
+}
+function chatHTML(c,idx){
+  const a=avgOf(c),[bc,bl]=band(a),m=c.s.map(v=>v===null?99:v),w=m.indexOf(Math.min(...m));
+  const fix=c.s[w]<=3?'<div class="fix"><small>What to improve</small><p><b>'+NAMES[w]+':</b> '+MISS[w]+'</p><p>'+DO[w]+'</p></div>':'<div class="fix" style="background:var(--green-50);border-color:var(--green-200)"><small style="color:var(--green-700)">Nice work</small><p>This was a strong prompt in every area.</p></div>';
+  return '<details class="chat"'+(idx===0&&!ALLSHOWN?' open':'')+'><summary><span class="t">'+c.t+'</span><span class="sc"><span class="chip '+bc+'">'+bl+'</span><strong class="num">'+f1(a)+'</strong>'+caret+'</span><span class="d">'+c.d+'</span></summary><div class="open">'+
+   (c.del?'<div class="msg gone"><small>Your message</small>Not shown because you deleted this chat. Its score is kept.</div>':'<div class="msg"><small>Your message</small>“'+c.msg+'”</div>')+fix+
+   '<div class="tipb"><small>Tip</small>'+c.tip+'</div>'+(c.del?'':'<a class="link" href="#">Open this chat</a>')+'</div></details>';
+}
+function renderChats(){
+  /* the chat with the most to learn is opened first: the lowest score among the newest five */
+  const five=LIST.slice(0,5),worst=five.reduce((x,y)=>avgOf(y)<avgOf(x)&&!y.del?y:x,five[0]);
+  const ordered=[worst,...LIST.filter(c=>c!==worst)];
+  const shown=ALLSHOWN?ordered:ordered.slice(0,5);
+  document.getElementById('chatlist').innerHTML=shown.map(chatHTML).join('');
+  const more=document.getElementById('more');
+  if(LIST.length>5){more.style.display='';more.textContent=ALLSHOWN?'Show fewer':'Show all '+LIST.length+' chats'}else more.style.display='none';
+}
+function renderAll(){renderScore();renderAreas();renderChats();if(LIST===ALL)renderFocus()}
+
+document.getElementById('more').addEventListener('click',()=>{ALLSHOWN=!ALLSHOWN;renderChats()});
+document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>{
+  const s=b.dataset.set;document.body.dataset.state=s;
+  document.querySelectorAll('[data-set]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  LIST=s==='few'?ALL.slice(0,3):ALL;ALLSHOWN=false;renderAll();window.scrollTo({top:0,behavior:'smooth'});
+}));
+document.getElementById('theme').addEventListener('click',()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('sl-theme',n)}catch(e){}});
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+[
+  {
+    "text": [
+      "Company AI workspace",
+      "Our goal, what we built,\nand what remains",
+      "MVP progress review\n27 November 2026"
+    ],
+    "notes": "Ang goal namin sa Thryve ay magkaroon ng isang company AI workspace para sa employees. Ipapakita ko ang tatlong problemang gusto naming ma-address, ano ang nabuo namin bilang isang platform, at ano pa ang kailangang tapusin. Ang status dito ay base sa MVP document at current system review. May existing implementation na, pero hiwalay pa rin ang final live verification at release acceptance.\n\nEVIDENCE\nSource: C:/Users/Rovick/Desktop/Thryve-docs/Centralized_AI_Platform_MVP_Implementation_Plan.md. Current system source review: C:/Users/Rovick/Desktop/Thryve, branch github-plugin, revision 6f2fb56 plus uncommitted working-tree changes, 27 November 2026. Code presence does not establish deployment, active configuration, or live acceptance. No fresh runtime tests in this audit.\nMVP plan: scope baseline, execution tracker, decision log and release gates. Current source: routes/api.php and resources/js/app.jsx.\nBrand artwork: C:/Users/Rovick/Downloads/brand/brand/logo/png/thryve-logo-reversed-1600.png. Original artwork embedded without recoloring or stretching."
+  },
+  {
+    "text": [
+      "Our goal",
+      "One company workspace for\ncontrolled and guided AI use",
+      "01",
+      "Protect company information",
+      "Give employees approved access and clear rules for sharing data.",
+      "02  Manage AI consumption",
+      "03  Help employees improve",
+      "Make usage visible and set individual limits.",
+      "Provide feedback and build toward structured coaching."
+    ],
+    "notes": "Ang overall goal namin ay pagsamahin sa isang workspace ang company AI access. Una, mas may control kung sino ang gumagamit at anong information ang pinapadala. Pangalawa, nakikita at nalilimitahan ang token consumption. Pangatlo, may feedback para mas gumaling ang employees sa paggamit ng AI. Ang secure data handling, lower expenses at better learning ay goals natin. Hindi pa tayo nagke-claim ng measured savings o productivity improvement.\n\nEVIDENCE\nSource: C:/Users/Rovick/Desktop/Thryve-docs/Centralized_AI_Platform_MVP_Implementation_Plan.md. Current system source review: C:/Users/Rovick/Desktop/Thryve, branch github-plugin, revision 6f2fb56 plus uncommitted working-tree changes, 27 November 2026. Code presence does not establish deployment, active configuration, or live acceptance. No fresh runtime tests in this audit.\nUser-supplied workplace AI and Coach notes establish the three business problems. MVP plan section 1. Sources: app/Ai/Allowance.php, app/Analysis/AnalysisContract.php, routes/api.php.\nBrand artwork: C:/Users/Rovick/Downloads/brand/brand/logo/png/thryve-logo-full-color-1600.png. Original artwork embedded without recoloring or stretching."
+  },
+  {
+    "text": [
+      "The three problems we are solving",
+      "01",
+      "Data security risks",
+      "Employees may share confidential information through unapproved AI tools.",
+      "Company data needs clear access and processing rules.",
+      "02",
+      "Uncontrolled AI expenses",
+      "Separate subscriptions and unclear consumption make spending harder to manage.",
+      "The company needs visibility and allocation controls.",
+      "03",
+      "Unguided AI learning",
+      "Employees use AI without consistent training, feedback or coaching.",
+      "They need support in how they think and use AI."
+    ],
+    "notes": "Ito ang tatlong main problems. Una, may risk kapag napapaste ang sensitive company information sa unapproved tools. Pangalawa, mahirap bantayan ang gastos kung hiwa-hiwalay ang subscriptions at hindi malinaw ang usage. Pangatlo, gumagamit ang employees ng AI pero walang consistent guidance sa pag-verify ng sagot at pag-improve ng kanilang approach. Hindi ko isinama ang percentages sa meeting summary dahil wala tayong original research sources na na-verify para sa figures na iyon.\n\nEVIDENCE\nSource: C:/Users/Rovick/Desktop/Thryve-docs/Centralized_AI_Platform_MVP_Implementation_Plan.md. Current system source review: C:/Users/Rovick/Desktop/Thryve, branch github-plugin, revision 6f2fb56 plus uncommitted working-tree changes, 27 November 2026. Code presence does not establish deployment, active configuration, or live acceptance. No fresh runtime tests in this audit.\nBusiness framing from user-supplied Securing Workplace AI Implementation notes. No external statistics asserted.\nBrand artwork: C:/Users/Rovick/Downloads/brand/brand/logo/png/thryve-logo-full-color-1600.png. Original artwork embedded without recoloring or stretching."
+  },
+  {
+    "text": [
+      "What we built as a whole",
+      "A shared platform that connects employee work\nwith company controls and reporting",
+      "Employee workspace",
+      "Chat, history, files and access to assigned assistants",
+      "Company controls",
+      "Accounts, roles, agent/model approvals and token allowances",
+      "Visibility and feedback",
+      "Usage, adoption, attendance, prompt scores and audit records",
+      "Connected work and operations",
+      "Plugins, notifications, settings, backups and update tools"
+    ],
+    "notes": "Bilang isang buo, ang ginawa namin ay isang shared platform. May employee workspace para sa chats at files. May company controls para sa accounts, assistants, models at daily usage. May reporting para makita ang adoption at may prompt feedback para sa employees. May support features din para sa notifications, updates at backups. Kasama sa current local code ang bagong plugins, pero hindi ibig sabihin na configured at deployed na silang lahat.\n\nEVIDENCE\nSource: C:/Users/Rovick/Desktop/Thryve-docs/Centralized_AI_Platform_MVP_Implementation_Plan.md. Current system source review: C:/Users/Rovick/Desktop/Thryve, branch github-plugin, revision 6f2fb56 plus uncommitted working-tree changes, 27 November 2026. Code presence does not establish deployment, active configuration, or live acceptance. No fresh runtime tests in this audit.\nSources: resources/js/app.jsx, routes/api.php, resources/js/pages/Chat.jsx, app/Models/Agent.php, app/Updates/UpdateManager.php, config/plugins.php. Local code includes uncommitted plugin changes.\nBrand artwork: C:/Users/Rovick/Downloads/brand/brand/logo/png/thryve-logo-full-color-1600.png. Original artwork embedded without recoloring or stretching."
+  },
+  {
+    "text": [
+      "Data security: controls are in place",
+      "What we built",
+      "Individual accounts and role permissions\n\nPrivate employee chats and file access\n\nSensitive-data warnings or blocking\n\nAudited admin access and plugin approvals",
+      "What remains",
+      "Finalize the company privacy and use policy\n\nVerify data handling through Hermes and providers\n\nRecheck permissions when plugin changes execute",
+      "AI content travels to configured services. Private hosting alone does not keep all processing on one server."
+    ],
+    "notes": "Para sa security, may individual accounts, role permissions at private employee chats and downloads. May warning o block para sa ilang sensitive patterns, at may audit trail sa admin inspection at plugin actions. Pero may kulang pa. Placeholder pa ang company policy. Kailangan ding i-verify ang buong data flow sa Hermes at model providers. May source-review finding din na ang pending plugin action ay hindi muling chine-check ang lahat ng admin restrictions kapag inapprove na. Hindi pa ito live reproduced, kaya kailangan ng focused fix at regression verification. Hindi natin puwedeng sabihin na data never leaves the server.\n\nEVIDENCE\nSource: C:/Users/Rovick/Desktop/Thryve-docs/Centralized_AI_Platform_MVP_Implementation_Plan.md. Current system source review: C:/Users/Rovick/Desktop/Thryve, branch github-plugin, revision 6f2fb56 plus uncommitted working-tree changes, 27 November 2026. Code presence does not establish deployment, active configuration, or live acceptance. No fresh runtime tests in this audit.\nSources: app/Policies/UserPolicy.php, app/Http/Controllers/ChatController.php, app/Http/Controllers/AttachmentController.php, app/Ai/SensitiveData.php, config/thryve.php:19-29, app/Ai/HermesClient.php, app/Plugins/PluginGateway.php:90-107, app/Http/Controllers/PluginActionController.php:75-94. Plugin issue is source-supported, not runtime reproduced.\nBrand artwork: C:/Users/Rovick/Downloads/brand/brand/logo/png/thryve-logo-full-color-1600.png. Original artwork embedded without recoloring or stretching."
+  },
+  {
+    "text": [
+      "AI expenses and usage controls",
+      "Daily allowances",
+      "One token allowance per person across assistants, with approved extra grants.",
+      "Visible consumption",
+      "Input/output tokens, remaining usage, trends and 80/90/100% alerts.",
+      "Separate analysis budget",
+      "Background evaluation uses system tokens, separate from employee chat.",
+      "Remaining gap: actual financial spending",
+      "No active money-cost calculation, subscription inventory or verified savings report.\nAn accepted AI request can also exceed its remaining token allowance."
+    ],
+    "notes": "Para sa expenses, ang meron tayo ngayon ay control at visibility sa token consumption. May daily allowance, extra grants at alerts. May reports din kung sino at aling assistant ang gumagamit ng tokens. Hiwalay ang budget ng background analysis. Ang importanteng distinction ay wala nang active money-cost calculation sa current version. Hindi pa nito kinukumpara ang subscriptions, invoices o actual savings. May allowance check bago ang request, pero puwedeng lumampas ang isang accepted request habang tumatakbo. Kailangan nating mag-decide kung sapat ang token control o kailangan ng actual financial reporting.\n\nEVIDENCE\nSource: C:/Users/Rovick/Desktop/Thryve-docs/Centralized_AI_Platform_MVP_Implementation_Plan.md. Current system source review: C:/Users/Rovick/Desktop/Thryve, branch github-plugin, revision 6f2fb56 plus uncommitted working-tree changes, 27 November 2026. Code presence does not establish deployment, active configuration, or live acceptance. No fresh runtime tests in this audit.\nSources: app/Ai/Allowance.php, app/Ai/Ledger.php, app/Ai/AgentRunner.php, app/Reports/UsageReports.php. tests/Feature/UsageTest.php:41-46 expects no price endpoint. tests/Feature/TokenAccountingTest.php:63-70 expects null monetary cost, currency and price snapshot. Test definitions reviewed, not freshly executed.\nBrand artwork: C:/Users/Rovick/Downloads/brand/brand/logo/png/thryve-logo-full-color-1600.png. Original artwork embedded without recoloring or stretching."
+  },
+  {
+    "text": [
+      "Report AI and the planned AI Coach",
+      "Report AI and employee feedback",
+      "Analyzes completed conversations\n\nScores five prompting areas and gives tips\n\nShows personal trends and company topics",
+      "The intended AI Coach",
+      "Onboarding and needs assessment\n\nMonthly scenario-based interviews\n\nVoluntary sessions and coaching follow-up\n\nRestricted HR/manager/executive access",
+      "Analysis needs enablement, a ready Report agent and the scheduler. Prompt scores describe prompting behavior."
+    ],
+    "notes": "Sa guidance, may Report AI na sa current code. Sinusuri nito ang completed conversations at nagbibigay ng scores sa clarity, context, specifics, refinement at verification, kasama ang improvement tip. Nakikita ng employee ang sariling trend at may company reports para sa topics. Pero iba ang interactive AI Coach. Wala pa tayong verified application workflow para sa onboarding assessment, monthly interviews, voluntary participation at coaching follow-up. Hindi rin established ang HR, manager at executive-only access. Posibleng may conversational rules sa external Hermes profile, pero hindi iyon kasama sa na-inspect. Ang Report AI ay default off at kailangan ng configured agent at scheduler.\n\nEVIDENCE\nSource: C:/Users/Rovick/Desktop/Thryve-docs/Centralized_AI_Platform_MVP_Implementation_Plan.md. Current system source review: C:/Users/Rovick/Desktop/Thryve, branch github-plugin, revision 6f2fb56 plus uncommitted working-tree changes, 27 November 2026. Code presence does not establish deployment, active configuration, or live acceptance. No fresh runtime tests in this audit.\nSources: app/Analysis/ConversationAnalyzer.php, app/Analysis/AnalysisContract.php, app/Reports/AnalysisReports.php, resources/js/pages/MyScores.jsx, routes/console.php, config/thryve.php, app/Models/Role.php, app/Http/Controllers/ReportController.php. No dedicated Coach workflow found in audited root application. External Hermes Coach profile not inspected.\nBrand artwork: C:/Users/Rovick/Downloads/brand/brand/logo/png/thryve-logo-full-color-1600.png. Original artwork embedded without recoloring or stretching."
+  },
+  {
+    "text": [
+      "Supporting platform features",
+      "Chat and files",
+      "Streaming, Stop, history, edit/regenerate, uploads and generated downloads",
+      "Reports and attendance",
+      "Usage, adoption, service quality, activity records and operational exports",
+      "Agents, models and plugins",
+      "Assigned assistants, approved models and connected GitHub/Google tools",
+      "Administration and continuity",
+      "People/departments, notifications, branding, health, backups and updates",
+      "These support daily work and operations. Live configuration and acceptance still need verification."
+    ],
+    "notes": "May supporting features na rin para magamit at ma-manage ang platform araw-araw. Kasama ang chat actions, file analysis at document generation. May operational reports at exports, attendance at corrections, at configuration para sa agents at models. May GitHub at Google plugins sa local work. Para sa operations, may notifications, health checks, backup at update tools. Ang attendance ay recorded activity sa Thryve, hindi total work sa computer. Ang semantic analytics exports ay wala pa sa current export options. Kailangan pa rin ng live verification para sa services, backup restore at target hosting.\n\nEVIDENCE\nSource: C:/Users/Rovick/Desktop/Thryve-docs/Centralized_AI_Platform_MVP_Implementation_Plan.md. Current system source review: C:/Users/Rovick/Desktop/Thryve, branch github-plugin, revision 6f2fb56 plus uncommitted working-tree changes, 27 November 2026. Code presence does not establish deployment, active configuration, or live acceptance. No fresh runtime tests in this audit.\nSources: app/Http/Controllers/ChatController.php, app/Ai/GeneratedFiles.php, app/Reports/ReportExporter.php, app/Attendance/Tracker.php, app/Http/Controllers/ReportController.php:124, app/Notifications/Notifier.php, app/Support/HealthChecker.php, app/Updates/BackupService.php, app/Updates/UpdateManager.php, config/plugins.php.\nBrand artwork: C:/Users/Rovick/Downloads/brand/brand/logo/png/thryve-logo-full-color-1600.png. Original artwork embedded without recoloring or stretching."
+  },
+  {
+    "text": [
+      "What is still missing",
+      "All three problems are partially addressed. Final acceptance remains open."
+    ],
+    "notes": "Ito ang consolidated view ng mga kulang. Sa security, may access controls pero kailangan ng final policy, verified processing boundaries at plugin permission fix. Sa expenses, may token controls pero kailangan pang mag-decide sa financial tracking at overrun rules. Sa learning, may analysis at tips pero hindi pa established ang full Coach workflow at privacy access. Para sa release, may tools na pero kailangan ng live checks, restore drill at actual UAT. Hindi ako maglalagay ng completion percentage dahil hindi pa confirmed ang complete acceptance denominator.\n\nEVIDENCE\nSource: C:/Users/Rovick/Desktop/Thryve-docs/Centralized_AI_Platform_MVP_Implementation_Plan.md. Current system source review: C:/Users/Rovick/Desktop/Thryve, branch github-plugin, revision 6f2fb56 plus uncommitted working-tree changes, 27 November 2026. Code presence does not establish deployment, active configuration, or live acceptance. No fresh runtime tests in this audit.\nSources: findings from slides 5-8. MVP plan P00 decisions, P05/P06 live gates, P10 recovery and P11 staging/UAT/release acceptance. Current code supersedes older plan status for Report AI and monetary cost calculation.\nBrand artwork: C:/Users/Rovick/Downloads/brand/brand/logo/png/thryve-logo-full-color-1600.png. Original artwork embedded without recoloring or stretching."
+  },
+  {
+    "text": [
+      "Next steps toward the intended outcome",
+      "01",
+      "Close the control gaps",
+      "Finalize policy and data-processing boundaries, then fix plugin approval checks.",
+      "02",
+      "Complete the business workflows",
+      "Agree on financial tracking and build the Coach sessions with restricted access.",
+      "03",
+      "Verify and approve the rollout",
+      "Test live services and recovery, complete employee/admin UAT, then seek release approval."
+    ],
+    "notes": "Ang recommended next steps ay tatlong bagay. Una, tapusin ang control gaps para malinaw ang data handling at consistent ang permissions. Pangalawa, i-confirm ang financial reporting requirement at buuin ang Coach experience, kasama ang tamang access rules. Pangatlo, i-verify ang deployed integrations, recovery at actual user flows bago ang release approval. Ang foundation ay nabuo na sa application. Ang next work ay para mapatunayan at makumpleto ang business outcomes na gusto nating ma-achieve. Wala pang dates o owners na ina-assume sa sequence na ito.\n\nEVIDENCE\nSource: C:/Users/Rovick/Desktop/Thryve-docs/Centralized_AI_Platform_MVP_Implementation_Plan.md. Current system source review: C:/Users/Rovick/Desktop/Thryve, branch github-plugin, revision 6f2fb56 plus uncommitted working-tree changes, 27 November 2026. Code presence does not establish deployment, active configuration, or live acceptance. No fresh runtime tests in this audit.\nProposed sequence based on current source-review gaps and MVP acceptance gates. No implementation, target dates, production approval or assignment of owners implied.\nBrand artwork: C:/Users/Rovick/Downloads/brand/brand/logo/png/thryve-logo-reversed-1600.png. Original artwork embedded without recoloring or stretching."
+  }
+]

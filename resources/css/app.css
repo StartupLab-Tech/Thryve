@@ -6,6 +6,7 @@
 @import './login.css';
 @import './reports.css';
 @import './scores.css';
+@import './bug-tracking.css';
 
 @source '../../storage/framework/views/*.php';
 
