@@ -60,7 +60,7 @@ export default function ChatPanel({ agents, picked, filter, onPick, onClearFilte
                 <>
                     <div id="cw-agents" className={`cw-agents ${open ? 'open' : 'folded'}`} role="group" aria-label="Assistants">
                         {shownAgents.map((a) => (
-                            <button key={a.id} type="button" className={`cw-ag ${picked === a.id ? 'on' : ''}`} aria-pressed={picked === a.id} onClick={() => onPick(a.id)}>
+                            <button key={a.id} type="button" className={`cw-ag ${picked === a.id ? 'on' : ''}`} aria-pressed={picked === a.id} title={a.description || undefined} onClick={() => onPick(a.id)}>
                                 <AgentAvatar agent={a} agents={agents} />
                                 <span className="t"><b>{a.name}</b>{a.description && <small>{a.description}</small>}</span>
                                 {counts && <span className="n" aria-label={`${counts[a.id] ?? 0} chats`}>{counts[a.id] ?? 0}</span>}
