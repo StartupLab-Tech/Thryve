@@ -24,6 +24,10 @@ Schedule::command('thryve:attendance-reconcile')->everyMinute()->skip(fn () => a
 // Process queued emails every minute. cPanel has no always-on worker, so each run drains the queue and exits.
 Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping()->skip(fn () => app(Maintenance::class)->active());
 
+// Write welcome-screen starter prompts for agents that have a description but none yet (existing agents after an update,
+// or one that could not answer earlier). The queue worker above runs the jobs.
+Schedule::command('thryve:starter-prompts')->everyTenMinutes()->withoutOverlapping()->skip(fn () => app(Maintenance::class)->active());
+
 // Background conversation analysis for the reports. Small batches every five minutes: the report agent shares the AI
 // subscription with live chat, so this must never crowd employees out. It does nothing until a Super Admin switches it on.
 Schedule::command('thryve:analyze-conversations')->everyFiveMinutes()->withoutOverlapping(10)->skip(fn () => app(Maintenance::class)->active());

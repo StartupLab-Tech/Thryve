@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Ai\AgentRunner;
 use App\Ai\AgentService;
 use App\Http\Responses\Api;
+use App\Jobs\GenerateStarterPrompts;
 use App\Models\Agent;
 use App\Models\AgentCheck;
 use App\Models\User;
@@ -53,6 +54,7 @@ class AgentController extends Controller
             return Api::error('report_agent_exists', 'A report agent is already set up. Remove it first if you want to replace it.', 422, ['type' => ['Only one report agent can be set up.']]);
         }
         $made = $this->agents->create($request->user(), $d);
+        $this->refreshStarterPrompts($made['agent']);
 
         return Api::ok($this->present($made['agent']) + ['keys' => ['outbound' => $made['outbound_key'], 'inbound' => $made['inbound_key']]], status: 201);
     }
@@ -74,6 +76,7 @@ class AgentController extends Controller
             return Api::error('default_agent', 'Chat uses the default agent. Make another agent the default before disabling this one.', 422);
         }
         $addressChanged = (isset($d['base_url']) && rtrim($d['base_url'], '/') !== $a->base_url) || (array_key_exists('profile', $d) && ($d['profile'] ?? null) !== $a->profile);
+        $oldDescription = trim((string) $a->description);
         DB::transaction(function () use ($a, $d, $addressChanged) {
             if (! empty($d['is_default'])) {
                 Agent::where('id', '!=', $a->id)->update(['is_default' => false]);
@@ -83,6 +86,9 @@ class AgentController extends Controller
             }
             $a->update($d + ($addressChanged ? ['status' => $a->status === 'revoked' ? 'revoked' : 'never_tested', 'last_checked_at' => null, 'last_latency_ms' => null] : []));
         });
+        if (array_key_exists('description', $d) && trim((string) $d['description']) !== $oldDescription) {
+            $this->refreshStarterPrompts($a->fresh());
+        }
         Audit::log('agent.updated', $request->user(), null, ['agent_id' => $a->id, 'fields' => array_keys($d)]);
 
         return Api::ok($this->present($a->fresh()));
@@ -165,6 +171,20 @@ class AgentController extends Controller
         $agent->update(['inbound_last_seen_at' => now()]);
 
         return Api::ok(['agent' => $agent->slug, 'time' => now()->toIso8601String()]);
+    }
+
+    /** Starter prompts follow the description: written again in the background when it changes, dropped when it is cleared. */
+    private function refreshStarterPrompts(Agent $a): void
+    {
+        $description = trim((string) $a->description);
+        if ($description === '') {
+            $a->update(['starter_prompts' => null]);
+
+            return;
+        }
+        if (! $a->isReport()) {
+            GenerateStarterPrompts::dispatch($a->id, $description)->afterCommit();
+        }
     }
 
     /** What the person sees under a field: what is wrong and what to type instead. */

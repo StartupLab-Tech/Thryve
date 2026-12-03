@@ -46,7 +46,7 @@ class ChatController extends Controller
     public function agents(Request $request): JsonResponse
     {
         return Api::ok(Agent::availableTo($request->user())->orderByDesc('is_default')->orderBy('name')->get()
-            ->map(fn ($a) => ['id' => $a->id, 'name' => $a->name, 'description' => $a->description, 'is_default' => $a->is_default, 'avatar' => AgentAvatar::url($a->id)])->values());
+            ->map(fn ($a) => ['id' => $a->id, 'name' => $a->name, 'description' => $a->description, 'starter_prompts' => $a->starter_prompts ?? [], 'is_default' => $a->is_default, 'avatar' => AgentAvatar::url($a->id)])->values());
     }
 
     /** The approved models this person may pick for a chatbot: enabled ones that the chatbot's AI server lists right now. */

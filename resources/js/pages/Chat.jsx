@@ -376,6 +376,8 @@ export default function Chat() {
         setModelPick(models.live && models.models.some((m) => m.id === want) ? want : null);
     }, [current?.id, current?.model_choice_id, models]); // eslint-disable-line react-hooks/exhaustive-deps
     const showWelcome = !loadingConv && !current && !pendingText;
+    // An assistant with a description shows prompts written for it (none until they are ready); one without keeps the generic ones.
+    const starters = agent?.starter_prompts?.length ? agent.starter_prompts : (agent?.description ? [] : SUGGESTIONS);
     const headerSwitch = several && !leftOpen; // with the chats panel hidden, the assistant chip becomes the switcher
     const dots = (id) => <i className={`dot ${hue(agents, id)}`} />;
 
@@ -413,9 +415,11 @@ export default function Chat() {
                             {agent && <AgentAvatar agent={agent} agents={agents} size="lg" />}
                             <h2>{agent && several ? `Hi ${firstName(user.name)}, I'm ${agent.name}` : `Hi ${firstName(user.name)}, how can I help today?`}</h2>
                             <p>{agent?.description || 'Ask for help with everyday office work: writing, summarizing, planning and explaining.'}</p>
-                            <div className="cw-suggest">
-                                {SUGGESTIONS.map((s) => <button key={s} type="button" disabled={busy || blocked} onClick={() => submit(s)}>{s}</button>)}
-                            </div>
+                            {starters.length > 0 && (
+                                <div className="cw-suggest">
+                                    {starters.map((s) => <button key={s} type="button" disabled={busy || blocked} onClick={() => submit(s)}>{s}</button>)}
+                                </div>
+                            )}
                         </div>
                     )}
                     {!loadingConv && (current || pendingText) && (

@@ -17,7 +17,7 @@ class Agent extends Model
     protected function casts(): array
     {
         return [
-            'is_enabled' => 'boolean', 'is_default' => 'boolean',
+            'is_enabled' => 'boolean', 'is_default' => 'boolean', 'starter_prompts' => 'array',
             'outbound_key' => 'encrypted', 'pending_key' => 'encrypted',
             'inbound_last_seen_at' => 'datetime', 'last_checked_at' => 'datetime', 'removed_at' => 'datetime',
         ];
