@@ -181,7 +181,9 @@ final class McpClient
             throw new PluginAuthFailed("{$this->label} refused the token.");
         }
         if (! $response->successful()) {
-            throw new PluginCallFailed("{$this->label} answered with status {$response->status()}.");
+            $detail = $this->errorDetail($response);
+
+            throw new PluginCallFailed("{$this->label} answered with status {$response->status()}".($detail !== '' ? ": {$detail}" : '.'));
         }
         $body = $response->status() === 202 ? null : $this->parse($response);
         if (is_array($body) && isset($body['error'])) {
@@ -189,6 +191,17 @@ final class McpClient
         }
 
         return ['session' => $response->header('Mcp-Session-Id') ?: $session, 'body' => $body];
+    }
+
+    /** The short reason an app gave for refusing a request ({"error": {"message": ...}}), so a bad request can be told from an outage. */
+    private function errorDetail(Response $response): string
+    {
+        $message = $response->json('error.message');
+        if (! is_string($message)) {
+            return '';
+        }
+
+        return mb_substr(trim((string) preg_replace('/\s+/', ' ', $message)), 0, 150);
     }
 
     /** @return array<string, mixed>|null */

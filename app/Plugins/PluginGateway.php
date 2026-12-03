@@ -130,7 +130,7 @@ final class PluginGateway
         } catch (PluginCallFailed $e) {
             $this->record($provider, $user, $conversation, $requestId, $name, 'read', 'failed', $summary, $e->getMessage());
 
-            return $this->text($provider->name().' did not answer. Try again later.', true);
+            return $this->text($e->getMessage().' If the message says the request was invalid, correct it and try once more. Otherwise try again later.', true);
         }
         $connection->update(['last_used_at' => now()]);
         if (isset($result['permission'])) {

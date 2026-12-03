@@ -88,6 +88,19 @@ class McpClientTest extends TestCase
         (new McpClient('revoked', true))->callTool('get_me', []);
     }
 
+    public function test_a_refused_request_carries_the_reason_the_app_gave(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake(['*' => Http::response(['error' => ['code' => 400, 'message' => "Invalid   argument:\n pageSize must be positive.", 'status' => 'INVALID_ARGUMENT']], 400)]);
+
+        try {
+            (new McpClient('t', true, 'https://gmailmcp.googleapis.com/mcp/v1self', 'Google'))->callToolAskingFirst('search_threads', []);
+            $this->fail('A 400 should fail');
+        } catch (PluginCallFailed $e) {
+            $this->assertSame('Google answered with status 400: Invalid argument: pageSize must be positive.', $e->getMessage());
+        }
+    }
+
     public function test_server_errors_and_json_rpc_errors_become_a_short_failure(): void
     {
         Http::preventStrayRequests();
