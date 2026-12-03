@@ -17,7 +17,7 @@ export function StateNotice({ state, conversations, own = false }) {
     }
     if (!state.agent_ready) {
         return <Alert tone="warning" title="No working Report agent">
-            {own ? 'Analysis is on but still being set up, so nothing is scored yet.' : 'Analysis is on, but there is no enabled Report agent with a key, so nothing is being analyzed. Add one under AI agents and press Test connection.'}
+            {own ? 'Analysis is on but still being set up, so nothing is scored yet.' : 'Analysis is on, but there is no enabled Report agent with a key, so nothing is being analyzed. Add one under AI agents and press Check now.'}
         </Alert>;
     }
     if (conversations === 0) {

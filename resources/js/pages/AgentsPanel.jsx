@@ -9,8 +9,8 @@ import { Alert, EmptyState, ErrorState, Pill, Skeleton, useToast } from '../comp
 import { ConfirmDialog, Dialog, Menu } from '../components/ui/Overlay';
 
 const STATUS = {
-    never_tested: ['muted', 'Not tested yet'], working: ['success', 'Working'], slow: ['warning', 'Working, but slow'],
-    key_rejected: ['danger', 'Key rejected'], profile_missing: ['danger', 'Profile not found'], unreachable: ['warning', 'Not reachable'], wrong_address: ['danger', 'Not the API address'], revoked: ['danger', 'Revoked'],
+    never_tested: ['muted', 'Not checked yet'], working: ['success', 'Working'], slow: ['warning', 'Working, but slow'],
+    key_rejected: ['danger', 'Needs a new access key'], profile_missing: ['danger', 'Not found on the server'], unreachable: ['danger', 'Not responding right now'], wrong_address: ['danger', 'Wrong server address'], revoked: ['danger', 'Switched off: access removed'],
 };
 const CATEGORY = {
     ok: 'Working', unauthorized: 'The server rejected the key', profile_missing: 'The profile was not found on the server', unavailable: 'The server could not be reached',
@@ -147,33 +147,33 @@ function History({ agent, onClose }) {
 }
 
 function AgentCard({ a, canManage, busyId, run, ask, edit, history }) {
-    const [tone, label] = STATUS[a.status] ?? ['muted', a.status];
+    const [tone, label] = STATUS[a.status] ?? ['muted', a.status || 'Not checked yet'];
     const busy = busyId === a.id;
+    const eyebrow = [a.type === 'report' ? 'Background reports' : 'Chat assistant', a.is_default && 'Default', !a.is_enabled && 'Switched off'].filter(Boolean).join(' · ');
     return (
-        <section className="sl-card" aria-label={a.name}>
+        <section className="sl-card ag-card" aria-label={a.name}>
             <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                <AgentAvatar agent={a} agents={null} />
-                <div className="grid gap-1">
-                    <h5 className="flex flex-wrap items-center gap-2">{a.name}{a.type === 'report' && <Pill tone="info">Report</Pill>}{a.is_default && <Pill tone="info">Default</Pill>}{!a.is_enabled && <Pill>Disabled</Pill>}</h5>
-                    <span className="sl-help" style={{ overflowWrap: 'anywhere' }}>{a.url}</span>
-                    {a.description && <span className="sl-help">{a.description}</span>}
-                    {a.type === 'report' && <span className="sl-help">Background analysis for the reports. Not a chatbot: it never appears in the chat list.</span>}
-                </div>
+                <div className="ag-head">
+                    <AgentAvatar agent={a} agents={null} />
+                    <div className="ag-text">
+                        <span className="ag-eyebrow">{eyebrow}</span>
+                        <h5>{a.name}</h5>
+                        <p>{a.description || (a.type === 'report' ? 'Works in the background to prepare your reports. Nobody chats with it.' : 'No description yet.')}</p>
+                        <span className={`ag-status ${tone}`}>{label}</span>
+                    </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Pill tone={tone}>{label}</Pill>
-                    {canManage && <Button size="sm" variant="soft" icon="refresh" disabled={busy || !a.has_key} onClick={() => run(a, 'test')}>{busy ? 'Testing...' : 'Test connection'}</Button>}
-                    <Button size="sm" onClick={() => history(a)}>History</Button>
+                    {canManage && <Button size="sm" variant="soft" icon="refresh" disabled={busy || !a.has_key} onClick={() => run(a, 'test')}>{busy ? 'Checking...' : 'Check now'}</Button>}
+                    <Button size="sm" onClick={() => history(a)}>Past checks</Button>
                     {canManage && (
                         <Menu label={`Actions for ${a.name}`} items={[
-                            { label: 'Test with a message (uses tokens)', icon: 'chat', onSelect: () => ask({ kind: 'message', a }) },
-                            { label: 'Rotate key', icon: 'refresh', onSelect: () => run(a, 'rotate') },
-                            ...(a.type === 'report' ? [] : [{ label: 'New key for the agent to call us', icon: 'share', onSelect: () => ask({ kind: 'inbound', a }) }]),
+                            { label: 'Send a test message (uses tokens)', icon: 'chat', onSelect: () => ask({ kind: 'message', a }) },
+                            { label: 'Replace access key', icon: 'refresh', onSelect: () => run(a, 'rotate') },
+                            ...(a.type === 'report' ? [] : [{ label: 'New key for it to reach us', icon: 'share', onSelect: () => ask({ kind: 'inbound', a }) }]),
                             ...(a.is_default || a.type === 'report' ? [] : [{ label: 'Make default', icon: 'star', onSelect: () => run(a, 'default') }]),
                             ...(a.is_default ? [] : [{ label: a.is_enabled ? 'Disable' : 'Enable', icon: 'eye', onSelect: () => run(a, 'toggle') }]),
                             { label: 'Edit', icon: 'edit', onSelect: () => edit(a) },
-                            { label: 'Revoke keys', icon: 'x', onSelect: () => ask({ kind: 'revoke', a }) },
+                            { label: 'Remove access', icon: 'x', onSelect: () => ask({ kind: 'revoke', a }) },
                             { label: 'Remove', icon: 'trash', onSelect: () => ask({ kind: 'remove', a }) },
                         ]} />
                     )}
@@ -184,12 +184,16 @@ function AgentCard({ a, canManage, busyId, run, ask, edit, history }) {
                     <p>The server answered, but with its web login instead of the Hermes API, so Thryve cannot use it. Set up a separate HTTPS address that goes straight to the Hermes API (port 8642), turn the API on with the key below, then edit this agent and use that address.</p>
                 </Alert>
             )}
-            <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2" style={{ margin: 0 }}>
-                <div><dt className="sl-help">Access key</dt><dd className="tnum">{a.has_key ? `Ends in ${a.key_fingerprint}` : 'None (revoked)'}</dd></div>
-                <div><dt className="sl-help">Last tested</dt><dd>{a.last_checked_at ? `${formatDateTime(a.last_checked_at)}${a.last_latency_ms !== null ? ` · ${a.last_latency_ms} ms` : ''}` : 'Never'}</dd></div>
-                {a.type !== 'report' && <div><dt className="sl-help">Agent calling this system</dt><dd>{a.inbound_last_seen_at ? formatDateTime(a.inbound_last_seen_at) : a.inbound_fingerprint ? 'Not heard from yet' : 'No key issued'}</dd></div>}
-                {a.type !== 'report' && <div><dt className="sl-help">Key to call this system</dt><dd className="tnum">{a.inbound_fingerprint ? `Ends in ${a.inbound_fingerprint}` : 'None'}</dd></div>}
-            </dl>
+            <details className="ag-more">
+                <summary>Connection details</summary>
+                <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2" style={{ margin: 0 }}>
+                    <div><dt className="sl-help">Server address</dt><dd style={{ overflowWrap: 'anywhere' }}>{a.url}</dd></div>
+                    <div><dt className="sl-help">Last checked</dt><dd>{a.last_checked_at ? `${formatDateTime(a.last_checked_at)}${a.last_latency_ms !== null ? ` · ${a.last_latency_ms} ms` : ''}` : 'Never'}</dd></div>
+                    <div><dt className="sl-help">Access key</dt><dd className="tnum">{a.has_key ? `Ends in ${a.key_fingerprint}` : 'None (revoked)'}</dd></div>
+                    {a.type !== 'report' && <div><dt className="sl-help">Assistant last reached us</dt><dd>{a.inbound_last_seen_at ? formatDateTime(a.inbound_last_seen_at) : a.inbound_fingerprint ? 'Not heard from yet' : 'No key issued'}</dd></div>}
+                    {a.type !== 'report' && <div><dt className="sl-help">Key for it to reach us</dt><dd className="tnum">{a.inbound_fingerprint ? `Ends in ${a.inbound_fingerprint}` : 'None'}</dd></div>}
+                </dl>
+            </details>
             {a.pending_fingerprint && (
                 <Alert tone="warning" title="A new key is waiting">
                     <p>Key ending in {a.pending_fingerprint} is not in use yet. Put it on the VPS, then verify. Until then the current key keeps working.</p>
@@ -262,7 +266,7 @@ export default function AgentsPanel({ canManage }) {
     return (
         <>
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="sl-help" style={{ maxWidth: 640 }}>An agent is an AI profile running on your Hermes server. This system creates its access key; you install the key on the server, then press Test. Nothing is tested automatically. A Chat agent is a chatbot people talk to; a Report agent works in the background for the reports and never appears in chat.</p>
+                <p className="sl-help" style={{ maxWidth: 640 }}>These are the AI assistants your team can use. A chat assistant is one people talk to; a background assistant prepares your reports and never appears in chat. Press Check now to see whether an assistant is responding. Nothing is checked automatically.</p>
                 {canManage && <Button variant="primary" icon="plus" onClick={() => setForm({})}>Add agent</Button>}
             </div>
             {result && <Alert tone={result.ok ? 'success' : 'danger'} title={result.ok ? 'Test passed' : 'Test failed'}><p role="status">{result.text}</p></Alert>}

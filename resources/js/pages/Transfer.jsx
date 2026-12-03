@@ -110,7 +110,7 @@ function KeyCard({ toast }) {
             </div>
             {done && (
                 <Alert tone="success" title={done.result === 'same' ? 'Nothing changed' : 'Key saved'}>
-                    {` ${done.agent} ${done.result === 'same' ? 'already has this key' : 'now has the key'}, ending in ${done.fingerprint}. It should match the other device. Open Agents and press Test connection.`}
+                    {` ${done.agent} ${done.result === 'same' ? 'already has this key' : 'now has the key'}, ending in ${done.fingerprint}. It should match the other device. Open Agents and press Check now.`}
                 </Alert>
             )}
         </Card>

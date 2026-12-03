@@ -119,7 +119,7 @@ export default function Settings({ section = 'general' }) {
             <strong className="font-display" style={{ color: 'var(--sl-heading)' }}>Prompt quality and topics</strong>
             <p className="sl-help" style={{ margin: 0 }}>When this is on, a background job sends finished conversations to your Report AI agent, which labels the task, picks topics and scores how the prompts were written. Results feed the Reports and each person's own scores page. Opening a report never calls the AI, and the cost is counted against the background budget, never against anyone's daily allowance.</p>
             <Switch label={L('analysis_enabled')} checked={!!values.analysis_enabled} onChange={(e) => setValues((v) => ({ ...v, analysis_enabled: e.target.checked }))} />
-            {!!values.analysis_enabled && <Alert tone="info" title="It also needs a Report agent">Add an agent of type Report under AI agents and press Test connection. Until it is working, nothing is analyzed.</Alert>}
+            {!!values.analysis_enabled && <Alert tone="info" title="It also needs a Report agent">Add an agent of type Report under AI agents and press Check now. Until it is working, nothing is analyzed.</Alert>}
             <TextField label={L('analysis_batch_size')} type="number" min="1" max="50" value={values.analysis_batch_size} onChange={set('analysis_batch_size', num)} error={err('analysis_batch_size')}
                 help="The job runs every five minutes. Keep this small: the Report agent shares the AI subscription with live chat." />
         </div>
