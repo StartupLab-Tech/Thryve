@@ -93,6 +93,22 @@ class PluginAdminTest extends TestCase
         $this->assertTrue(PluginApp::github()->tools['assign_copilot_to_issue'], 'an earlier switch is kept');
     }
 
+    public function test_a_removed_chatbot_never_blocks_saving_the_chatbots_of_a_plugin(): void
+    {
+        $super = $this->cookieFor(Role::SUPER_ADMIN);
+        $other = Agent::create(['name' => 'Other', 'slug' => 'other', 'base_url' => 'https://other.example.com', 'profile' => 'other', 'outbound_key' => 'key-for-other-1234567890', 'outbound_fingerprint' => 'ijkl9012']);
+        $gone = Agent::create(['name' => 'Gone', 'slug' => 'gone', 'base_url' => 'https://gone.example.com', 'profile' => 'gone', 'outbound_key' => 'key-for-gone-1234567890', 'outbound_fingerprint' => 'mnop3456']);
+
+        PluginApp::github()->update(['agent_ids' => [$this->chat->id, $gone->id]]);
+        $gone->update(['removed_at' => now()]);
+
+        $this->device($super)->patchJson('/api/plugin-apps/github', ['agent_ids' => [$this->chat->id, $gone->id, $other->id]])->assertOk();
+        $this->assertSame([$this->chat->id, $other->id], PluginApp::github()->agent_ids);
+
+        PluginApp::forgetAgent($other->id);
+        $this->assertSame([$this->chat->id], PluginApp::github()->agent_ids);
+    }
+
     public function test_only_chat_chatbots_and_real_tools_can_be_chosen_and_a_blocked_tool_never(): void
     {
         $super = $this->cookieFor(Role::SUPER_ADMIN);

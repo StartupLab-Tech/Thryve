@@ -59,6 +59,9 @@ class PluginAdminController extends Controller
     {
         $provider = $this->provider($slug);
         $tools = new ToolSet($provider);
+        if (is_array($request->input('agent_ids'))) {
+            $request->merge(['agent_ids' => $this->withoutStaleSavedAgents($slug, $request->input('agent_ids'))]);
+        }
         $d = $request->validate([
             'is_enabled' => ['sometimes', 'boolean'],
             'agent_ids' => ['sometimes', 'array'],
@@ -118,6 +121,21 @@ class PluginAdminController extends Controller
         Audit::log('plugin_app.gateway_key_issued', $request->user(), null, ['fingerprint' => $gateway->gateway_key_fingerprint]);
 
         return Api::ok(['key' => $key, 'fingerprint' => $gateway->gateway_key_fingerprint, 'gateway_url' => url('/api/plugins/gateway')]);
+    }
+
+    /**
+     * Drops ids that were saved earlier for an agent that has since been removed, so one stale id never blocks a save.
+     * New ids are left alone and still validated.
+     *
+     * @param  array<int|string, mixed>  $ids
+     * @return array<int|string, mixed>
+     */
+    private function withoutStaleSavedAgents(string $slug, array $ids): array
+    {
+        $saved = array_map('intval', (array) PluginApp::for($slug)->agent_ids);
+        $stale = array_diff($saved, Agent::active()->chat()->whereIn('id', $saved)->pluck('id')->all());
+
+        return array_values(array_filter($ids, fn ($id) => ! (is_numeric($id) && in_array((int) $id, $stale, true))));
     }
 
     private function provider(string $slug): Provider

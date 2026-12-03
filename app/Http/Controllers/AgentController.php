@@ -8,6 +8,7 @@ use App\Http\Responses\Api;
 use App\Jobs\GenerateStarterPrompts;
 use App\Models\Agent;
 use App\Models\AgentCheck;
+use App\Models\PluginApp;
 use App\Models\User;
 use App\Support\AgentAvatar;
 use App\Support\Audit;
@@ -156,6 +157,7 @@ class AgentController extends Controller
         }
         $this->agents->revoke($a, $request->user());
         $a->update(['removed_at' => now(), 'is_enabled' => false, 'is_default' => false]); // usage history keeps pointing at it
+        PluginApp::forgetAgent($a->id);
         Audit::log('agent.removed', $request->user(), null, ['agent_id' => $a->id, 'name' => $a->name]);
 
         return Api::ok(null);

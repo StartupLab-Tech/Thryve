@@ -58,6 +58,17 @@ class PluginApp extends Model
         return array_values(array_filter(array_keys(PluginRegistry::all()), fn (string $slug) => self::usableBy($user, $agentId, $slug)));
     }
 
+    /** Takes a removed chatbot out of every plugin's allowed list. */
+    public static function forgetAgent(int $agentId): void
+    {
+        foreach (self::all() as $app) {
+            $ids = array_map('intval', (array) $app->agent_ids);
+            if (in_array($agentId, $ids, true)) {
+                $app->update(['agent_ids' => array_values(array_diff($ids, [$agentId]))]);
+            }
+        }
+    }
+
     /** May this chatbot use the app? */
     public function allowsAgent(?int $agentId): bool
     {
